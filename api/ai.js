@@ -98,7 +98,7 @@ function readImages(raw, max) {
 const digits = (s) => (String(s).replace(/(\d),(?=\d)/g, "$1").match(/\d+/g) || []);
 
 // 말투가 "~한다"로 나오면 "~해요"로 바꾼다.
-const ENDINGS = [["한다", "해요"], ["된다", "돼요"], ["준다", "줘요"], ["있다", "있어요"], ["없다", "없어요"], ["좋다", "좋아요"], ["보인다", "보여요"], ["어울린다", "어울려요"], ["맞는다", "맞아요"], ["맞다", "맞아요"], ["놓는다", "놓아요"], ["나눈다", "나눠요"], ["살린다", "살려요"], ["높인다", "높여요"], ["난다", "나요"], ["든다", "들어요"], ["했다", "했어요"], ["이다", "이에요"]];
+const ENDINGS = [["좋습니다", "좋아요"], ["합니다", "해요"], ["입니다", "이에요"], ["됩니다", "돼요"], ["있습니다", "있어요"], ["없습니다", "없어요"], ["습니다", "어요"], ["한다", "해요"], ["된다", "돼요"], ["준다", "줘요"], ["있다", "있어요"], ["없다", "없어요"], ["좋다", "좋아요"], ["보인다", "보여요"], ["어울린다", "어울려요"], ["맞는다", "맞아요"], ["맞다", "맞아요"], ["놓는다", "놓아요"], ["나눈다", "나눠요"], ["살린다", "살려요"], ["높인다", "높여요"], ["난다", "나요"], ["든다", "들어요"], ["했다", "했어요"], ["이다", "이에요"]];
 const polite = (s) => s.replace(/([가-힣]+다)(?=[.!]|$)/g, (word) => { const e = ENDINGS.find(([from]) => word.endsWith(from)); return e ? word.slice(0, -e[0].length) + e[1] : word; });
 
 // 작업마다 "무엇을 시킬지(prompt)"와 "결과를 어떻게 검사할지(check)"를 정한다.
@@ -350,7 +350,7 @@ ${itemLines(items)}
     if (!items.length) throw new InputError("파일을 올리거나 나의 경험에 자료를 먼저 적어 주세요.");
     const names = Object.keys(LAYOUTS);
     return {
-      options: images.length ? { images, vision: true, max: 1300 } : {},
+      options: { images, vision: true, max: 1300 },
       prompt: `지원자 자료에 어울리는 포트폴리오 디자인 3개를 골라.
 ${text(body.field, 20) ? `분야: ${text(body.field, 20)}\n` : ""}${itemLines(items).slice(0, 1800)}
 
@@ -359,11 +359,11 @@ ${names.map((n) => `${n}: ${LAYOUTS[n]}`).join("\n")}
 글꼴 이름: ${Object.entries(FONTS).map(([k, v]) => `${k}(${v})`).join(", ")}
 여백 이름: wide, normal, tight
 ${images.length ? `그림은 지원자가 좋아하는 레퍼런스다(여러 장이면 나란히 붙어 있다). 색, 여백, 배치, 글꼴 분위기만 참고하고 로고, 사진, 문구는 베끼지 마.
-3개 모두 레퍼런스 분위기를 따라야 한다. panel과 accent는 이 색 중에서 서로 다르게 골라: ${palette.join(", ") || "그림에서 보이는 색"}` : "색은 분야와 자료의 분위기에 맞게 서로 다르게 골라."}
+3개 모두 레퍼런스 분위기를 따라야 한다. panel과 accent는 이 색 중에서 서로 다르게 골라: ${palette.join(", ") || "그림에서 보이는 색"}` : "색은 분야와 자료의 분위기에 맞게 3개를 서로 다르게 골라. 형광색이나 쨍한 원색 말고 인쇄했을 때 차분하고 세련된 색으로 골라."}
 배치 3개는 서로 달라야 한다. panel은 기둥이나 제목 칸처럼 넓은 면에 칠할 색, accent는 작은 글자에 쓸 강조색이다. 이름에 색을 쓰면 panel 색과 맞아야 한다. 이유는 "잘 보여요."처럼 '~요'로 끝내고, 거기에 지원자 자료${images.length ? "와 레퍼런스" : ""}의 어떤 점 때문인지 써. 자료에 없는 경력이나 성과는 쓰지 마.
 
 출력 형식:
-{${images.length ? '"reference":"레퍼런스의 색, 여백, 배치, 글꼴 분위기 한 문장",' : ""}"designs":[{"layout":"배치 이름","name":"12자 이내 스타일 이름","bg":"#배경색","ink":"#글자색","panel":"#넓은 면의 색","accent":"#강조색","font":"글꼴 이름","spacing":"여백 이름","why":"어울리는 이유 1~2문장"}]}`,
+{${images.length ? '"reference":"레퍼런스의 색, 여백, 배치, 글꼴 분위기 한 문장",' : ""}"designs":[{"layout":"배치 이름","name":"12자 이내 스타일 이름. 자료 제목 말고 분위기를 나타내는 말. 예: 차분한 네이비 기둥","bg":"#배경색","ink":"#글자색","panel":"#넓은 면의 색","accent":"#강조색","font":"글꼴 이름","spacing":"여백 이름","why":"어울리는 이유 1~2문장"}]}`,
       check(r) {
         const known = new Set(digits(items.map((i) => `${i.title} ${i.detail}`).join(" ")));
         const used = new Set(), picks = [];
@@ -388,13 +388,14 @@ ${images.length ? `그림은 지원자가 좋아하는 레퍼런스다(여러 �
       options: { vision: true, max: 300 },
       prompt: `${text(body.job, 10)} 직무를 준비하는 지원자의 숫자다. 먼저 채우면 좋은 항목 하나를 고르고, 이미 한 일 중에서 무엇을 떠올려 적으면 좋을지 알려 줘.
 ${rows.map((x) => `${x.name}: 나 ${x.mine}, 평균 ${x.avg}, 앞선 사람들 평균 ${x.best}`).join("\n")}
-숫자는 위에 있는 것만 써. 위에 없는 통계는 지어내지 마. 70자에서 110자 사이 두 문장으로 써.
+숫자는 위에 있는 것만 써. 위에 없는 통계는 지어내지 마. 지원자에게 직접 말하듯이 두 문장으로 쓰고 '~요'로 끝내. "지원자", "항목", "자료"라는 말은 쓰지 마.
+좋은 예: 대외활동과 수상이 0번이에요. 동아리, 학교 행사, 봉사에서 맡았던 일이 있다면 먼저 적어 보세요.
 
 출력 형식:
 {"tip":"두 문장"}`,
       check(r) {
         const tip = polite(text(r.tip, 200)), known = new Set(rows.flatMap((x) => [x.mine, x.avg, x.best].flatMap((v) => String(v).match(/\d+(\.\d+)?/g) || [])));
-        return tip.length > 15 && !/합격|%/.test(tip) && (tip.match(/\d+(\.\d+)?/g) || []).every((n) => known.has(n)) ? { tip } : null;
+        return tip.length > 15 && !/합격|%|지원자/.test(tip) && (tip.match(/\d+(\.\d+)?/g) || []).every((n) => known.has(n)) ? { tip } : null;
       },
     };
   },
