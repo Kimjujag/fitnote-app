@@ -216,6 +216,27 @@ footer{background:var(--ink);color:var(--foot);font-size:15px}
 .p-resume header{text-align:center;padding-bottom:3.4em} .p-resume header h3{font-size:3.6em}
 .p-resume section{display:grid;grid-template-columns:11em minmax(0,1fr);gap:2em;padding:2.2em 0;border-top:1px solid var(--ink)} .p-resume article+article{margin-top:2em} .p-resume h4{font-size:1.7em}
 
+.upload{display:grid;gap:18px;margin-bottom:22px} .up-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.drop{position:relative;display:grid;align-content:start;gap:12px;padding:22px;border:2px dashed var(--field);border-radius:16px;background:var(--bg)} .drop.over,.drop:focus-within{border-color:var(--blue);background:#eaf4ff}
+.drop label{display:grid;gap:2px;cursor:pointer} .drop label b{font-size:19px;letter-spacing:-.02em} .drop label span{font-weight:400;font-size:15px;color:var(--text2)}
+.drop input{width:100%;padding:0;border:0;background:none;font-size:15px;color:var(--text2)} .drop input::file-selector-button{margin-right:12px;padding:10px 18px;border:0;border-radius:var(--r-btn);background:var(--ink);color:#fff;font:inherit;font-weight:700;cursor:pointer} .drop input:disabled::file-selector-button{background:var(--foot)}
+.up-list{list-style:none;margin:0;padding:0;display:grid;gap:8px} .up-list li{display:flex;align-items:center;gap:12px;padding:8px 6px 8px 8px;border-radius:12px;background:#fff} .up-list img,.up-list i{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none} .up-list i{display:grid;place-items:center;background:var(--red);color:#fff;font-style:normal;font-weight:800;font-size:14px} .up-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px} .up-list button{width:40px;height:40px;border:0;background:none;font-size:24px;line-height:1;color:var(--text2);cursor:pointer}
+.up-end{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px} .up-status{color:var(--text2);flex:1 1 260px} .up-status.bad{color:var(--red);font-weight:600} .up-status.run{color:var(--blue-d);font-weight:600} .up-status.run::before{content:"";display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn .8s linear infinite} @keyframes turn{to{transform:rotate(1turn)}}
+.swatches{display:flex;margin:8px 6px 4px} .swatches i{width:34px;height:34px;border:1px solid var(--line)} .swatches i:first-child{border-radius:8px 0 0 8px} .swatches i:last-child{border-radius:0 8px 8px 0}
+.design-spec{margin:0 6px;font-size:14px;font-weight:600;color:var(--ink)} .design-spec+.design-note{margin-top:6px} .paper-bar{scroll-margin-top:20px}
+/* 추천받은 색, 글꼴, 여백을 입힌 종이 */
+.themed{background:var(--pb);color:var(--pi)} .themed p,.themed small{color:color-mix(in srgb,var(--pi) 80%,var(--pb))} .themed .p-result{color:var(--pi)}
+.f-serif{font-family:"Noto Serif KR",serif} .f-round{font-family:"Gowun Dodum",sans-serif} .f-heavy h3,.f-heavy strong{font-family:"Black Han Sans",sans-serif;font-weight:400;letter-spacing:-.01em}
+.themed.p-number header{border-color:var(--pa);padding-bottom:calc(3em*var(--g))} .themed.p-number article{padding:calc(2.5em*var(--g)) 0;border-color:color-mix(in srgb,var(--pi) 16%,var(--pb))} .themed.p-number strong{color:var(--pa)}
+.themed.p-project header{background:var(--pa);padding:calc(3.4em*var(--g)) 3.2em} .themed.p-project header h3{color:var(--po)} .themed.p-project .big{background:var(--ps);padding:calc(2.4em*var(--g)) 3.2em} .themed.p-project article{border-color:var(--pa)} .themed.p-project .p-body{gap:calc(2.6em*var(--g)) 3em}
+.themed.p-resume section{border-color:var(--pi);padding:calc(2.2em*var(--g)) 0} .themed.p-resume h5{color:var(--pa)}
+.p-side{display:grid;grid-template-columns:23em minmax(0,1fr);padding:0} .p-side header{background:var(--pa,var(--blue-d));color:var(--po,#fff);padding:5.6em 2.6em;display:grid;align-content:start;gap:3em} .p-side header :is(h3,h4,h5,p){color:inherit} .p-side header h3{font-size:3.8em;overflow-wrap:anywhere} .p-side header section{display:grid;gap:1em;border-top:1px solid currentColor;padding-top:1.4em} .p-side header h4{font-size:1.5em} .p-side header article+article{margin-top:1.2em} .p-side header p{font-size:1.25em}
+.p-side .p-body{padding:5.6em 4em;display:grid;align-content:start;gap:calc(3.4em*var(--g,1))} .p-side .p-body h5{color:var(--pa);font-size:1.6em;margin-bottom:.7em} .p-side .p-body article+article{margin-top:calc(2em*var(--g,1))}
+.p-poster header h3{font-size:10.5em;line-height:1.05;letter-spacing:-.06em;color:var(--pa);overflow-wrap:anywhere} .p-poster header{padding-bottom:calc(3.6em*var(--g,1));margin-bottom:calc(3em*var(--g,1));border-bottom:.8em solid var(--pi)} .p-poster .p-body{columns:2;column-gap:4em} .p-poster article{break-inside:avoid;padding-bottom:calc(3em*var(--g,1))} .p-poster h4{font-size:2.2em}
+.p-cards header{padding-bottom:calc(3em*var(--g,1))} .p-cards header h3{font-size:5.4em;color:var(--pi)} .p-cards .p-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(1.8em*var(--g,1))} .p-cards article{background:var(--ps);border-left:.5em solid var(--pa);padding:calc(2.4em*var(--g,1)) 2.2em} .p-cards article:nth-child(3n+1){background:var(--pa);color:var(--po)} .p-cards article:nth-child(3n+1) :is(p,small,h4){color:inherit}
+.peer-tip small{display:block;font-size:14px;font-weight:700;color:var(--hi)}
+@media(max-width:760px){.up-cols{grid-template-columns:minmax(0,1fr)}}
+
 @media print{
   @page{size:A4;margin:13mm 12mm}
   body{background:#fff}
@@ -228,7 +249,7 @@ footer{background:var(--ink);color:var(--foot);font-size:15px}
   .print-design :is(.cards,#view-file>.grid-head){display:none!important}
   .print-design .designs{display:block!important;margin:0} .paper-view{padding:0;background:none;border-radius:0}
   .paper-box{width:auto;max-width:none} .paper{padding:0;min-height:0;font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .paper article,.paper header{break-inside:avoid}
+  .paper article,.paper header{break-inside:avoid} .themed{min-height:269mm} .themed:not(.p-side){padding:3em} .p-side header{break-inside:auto}
 }
 
 .chip-btn.danger{color:var(--red)} .chip-btn:disabled{color:var(--foot);cursor:not-allowed}

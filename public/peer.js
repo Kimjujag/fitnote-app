@@ -26,13 +26,23 @@ function samplePeers(me) {
 }
 async function comparePeers(sample) {
   const p = peer(), me = peerInput();
-  if (sample) { Object.assign(p, me, { result: samplePeers(me), sample: true }); save(); return renderPeer(); }
+  if (sample) { Object.assign(p, me, { result: samplePeers(me), sample: true, tip: "" }); save(); renderPeer(); return askTip(); }
   peerBusy = true; renderPeer();
   try {
     p.id = p.id || crypto.randomUUID();
-    Object.assign(p, me, { result: await callAccount("compare", { id: p.id, ...me }), sample: false, joined: true });
+    Object.assign(p, me, { result: await callAccount("compare", { id: p.id, ...me }), sample: false, joined: true, tip: "" });
   } catch (error) { notice(error.message); }
-  peerBusy = false; save(); renderPeer();
+  peerBusy = false; save(); renderPeer(); askTip();
+}
+// 비교가 끝나면 AI가 화면의 숫자만 보고 한 줄로 알려준다. 실패하면 숫자로 만든 문장이 그대로 남는다.
+async function askTip() {
+  const p = peer(), r = p.result; if (!r || r.need || p.tip) return;
+  const rows = [...COUNTS.map(([key, name, unit]) => ({ name, mine: p[key] + unit, avg: r[key].avg + unit, best: r[key].best + unit })), { name: "어학 점수", mine: p.lang ? "있음" : "없음", avg: "모름", best: "모름" }];
+  try {
+    const response = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: "tip", job: p.job, rows }) });
+    const { tip } = await response.json(); if (!response.ok || !tip || peer() !== p || p.result !== r) return;
+    p.tip = tip; save(); renderPeer();
+  } catch { /* 숫자로 만든 문장을 그대로 쓴다 */ }
 }
 async function leavePeers() {
   try { await callAccount("compare_delete", { id: peer().id }); } catch (error) { return notice(error.message); }
@@ -46,6 +56,8 @@ function addExperience(type) {
 function peerAdvice(r, me) {
   const gaps = COUNTS.map(([key, name, unit, type]) => ({ name, unit, type, mine: me[key], best: Number(r[key].best), gap: (r[key].best - me[key]) / Math.max(1, r[key].best) })).sort((a, b) => b.gap - a.gap);
   const g = gaps[0];
+  const ai = peer().tip;
+  if (ai) return h("div", { class: "peer-tip" }, h("p", {}, h("small", {}, "AI 한 줄 처방"), ai), h("button", { class: "btn small", type: "button", onclick: () => addExperience(g.type) }, "경험 추가하기"));
   if (g.gap <= 0) return h("div", { class: "peer-tip" }, h("p", {}, "세 가지 숫자 모두 상위 20% 평균과 같거나 높아요. 이제 경험 하나를 더 자세히 적어 보세요."), h("button", { class: "btn small", type: "button", onclick: () => go("file") }, "나의 경험 보기"));
   return h("div", { class: "peer-tip" }, h("p", {}, `상위 20%는 ${g.name} 수가 평균 ${g.best}${g.unit}, 나는 ${g.mine}${g.unit}${g.unit === "번" ? "이에요" : "예요"}. 해 둔 일이 있다면 더 적어 보세요.`),
     h("button", { class: "btn small", type: "button", onclick: () => addExperience(g.type) }, "경험 추가하기"));
@@ -67,8 +79,8 @@ function peerResult(p) {
 }
 function renderPeer() {
   const p = peer(), me = peerInput(), ready = !$("account").hidden;
-  if (p.result && Object.keys(me).some((k) => me[k] !== p[k])) p.result = null; // 숫자가 바뀌면 예전 결과는 맞지 않는다
-  const set = (key, value) => { p[key] = value; if (p.result) p.result = null; save(); };
+  if (p.result && Object.keys(me).some((k) => me[k] !== p[k])) p.result = null, p.tip = ""; // 숫자가 바뀌면 예전 결과는 맞지 않는다
+  const set = (key, value) => { p[key] = value; if (p.result) p.result = null; p.tip = ""; save(); };
   const number = (key, name) => h("label", {}, name, h("input", { type: "number", min: 0, max: 20, inputmode: "numeric", value: String(me[key]), id: "peer-" + key, onchange: (e) => { p.fixed = { ...p.fixed, [key]: true }; set(key, clampCount(e.target.value)); renderPeer(); } }));
   $("peer").replaceChildren(
     h("form", { class: "peer-form", onsubmit: (e) => { e.preventDefault(); comparePeers(false); } },
@@ -78,6 +90,6 @@ function renderPeer() {
       h("div", { class: "peer-go" },
         ready && h("button", { class: "btn", type: "submit", disabled: peerBusy }, peerBusy ? "비교하는 중" : "익명으로 비교하기"),
         h("button", { class: "btn line", type: "button", onclick: () => comparePeers(true) }, "예시로 보기")),
-      h("p", { class: "fine" }, "익명으로 비교하기를 누르면 직무와 위 숫자만 이름 없이 저장돼요. ", p.joined && h("button", { class: "text-btn", type: "button", onclick: leavePeers }, "내 숫자 지우기"))),
+      h("p", { class: "fine" }, "익명으로 비교하기를 누르면 직무와 위 숫자만 이름 없이 저장돼요. 한 줄 처방을 쓸 때 이 숫자가 AI 서비스(Groq)로 전송돼요. ", p.joined && h("button", { class: "text-btn", type: "button", onclick: leavePeers }, "내 숫자 지우기"))),
     peerResult(p) || "");
 }

@@ -1,7 +1,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const KEY = "fitnote-v1";
-const EMPTY = { name: "", items: [], company: "", posting: "", letter: "", match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, design: "", peer: null, apps: [] };
+const EMPTY = { name: "", items: [], company: "", posting: "", letter: "", match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, design: "", designs: null, peer: null, apps: [] };
 const TABS = ["home", "file", "match", "interview", "status"];
 const STATE = { met: "충족", partial: "일부 충족", unmet: "미충족", missing: "미확인", todo: "준비 필요" };
 const APPLY = ["서류 작성중", "제출 완료", "면접 준비", "합격", "불합격"];
@@ -91,7 +91,7 @@ const usedCount = (id) => state.match ? state.match.requirements.filter((r) => r
 function renderCards() {
   $("paper-name").textContent = state.name ? `${state.name}의 경험` : "나의 경험";
   $("kind").value = kind;
-  $("clear-all").disabled = !state.items.length;
+  $("clear-all").disabled = !state.items.length && !state.designs;
   $("item-submit").textContent = editing ? "고친 내용 저장" : "자료 추가";
   $("item-cancel").hidden = !editing;
   const cards = state.items.filter((i) => kind === "전체" || i.type === kind).map((item) => {
@@ -115,7 +115,6 @@ function renderCards() {
           h("button", { class: "btn small line", type: "button", onclick: () => { delete drafts[item.id]; renderCards(); } }, "안 쓰기"))));
   });
   $("cards").replaceChildren(...(cards.length ? cards : [h("p", { class: "empty" }, state.items.length ? "이 종류로 적은 자료가 아직 없어요" : "아직 자료가 없어요. 위에서 하나만 적어 보세요.")]));
-  $("to-design").hidden = !state.items.length;
   renderPapers();
 }
 async function polish(item) {
@@ -161,8 +160,8 @@ $("item-form").addEventListener("submit", (event) => {
 $("kind").addEventListener("change", (e) => { kind = e.target.value; renderCards(); });
 $("clear-all").addEventListener("click", () => {
   const synced = $("account").textContent === "내 계정" ? " 계정에 저장된 자료도 지워져요." : "";
-  if (!confirm(`자료 ${state.items.length}개를 모두 삭제할까요?${synced} 되돌릴 수 없어요.`)) return;
-  state.items = []; state.design = ""; drafts = {}; selected = ""; editing = ""; kind = "전체";
+  if (!confirm(`${state.items.length ? `자료 ${state.items.length}개를 모두` : "디자인 추천 결과를"} 삭제할까요?${synced} 되돌릴 수 없어요.`)) return;
+  state.items = []; state.design = ""; state.designs = null; clearUploads(); drafts = {}; selected = ""; editing = ""; kind = "전체";
   fillForm("경험", "", ""); forgetResults(); save(); render();
   notice("자료를 모두 삭제했어요.", true);
 });
@@ -170,6 +169,7 @@ $("print").addEventListener("click", () => window.print());
 $("print-design").addEventListener("click", () => { document.body.classList.add("print-design"); window.print(); });
 window.addEventListener("afterprint", () => document.body.classList.remove("print-design"));
 $("to-design").addEventListener("click", () => $("designs").scrollIntoView());
+$("design-back").addEventListener("click", () => { state.designs = null; state.design = ""; save(); renderCards(); });
 
 /* 2. 자소서 매칭 */
 // 자료에 없다고 해서 못하는 사람으로 단정하지 않는다. 있는지 없는지는 본인이 정한다.
@@ -451,4 +451,3 @@ document.querySelectorAll("[data-sample]").forEach((button) => button.addEventLi
   if (button.dataset.go || !["#file", "#match"].includes(location.hash)) go("file");
 }));
 window.addEventListener("hashchange", route);
-fillInputs(); render(); route();
