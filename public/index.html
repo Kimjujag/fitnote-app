@@ -3,80 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>스펙온 | 내 스펙을 켜고 기업에 맞춰요</title>
-<meta name="description" content="내 경험을 정리하고, 채용공고와 맞춰 보고, 그 내용으로 면접을 연습해요.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 13h24v10H4z' fill='%23ffe14d'/><path d='M6 19l7 6L27 6' fill='none' stroke='%231d46c9' stroke-width='4'/></svg>">
+<title>SpecOn 스펙온 | 내 스펙을 켜고 기업에 맞춰요</title>
+<meta name="description" content="포트폴리오를 정리하고, 공고와 자소서를 맞춰 보고, 그 내용으로 AI 모의 면접까지 해요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='1' y='7' width='30' height='18' rx='9' fill='%233182f6'/><circle cx='22' cy='16' r='6.5' fill='white'/></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="#file">스펙<mark>온</mark></a>
-  <nav aria-label="단계">
-    <a href="#file" data-tab="file">내 자료</a>
-    <a href="#match" data-tab="match">공고에 맞추기</a>
-    <a href="#interview" data-tab="interview">면접 연습</a>
-  </nav>
-  <button class="text-btn" id="fill-sample" type="button">예시로 채우기</button>
+  <div class="top-in">
+    <a class="logo" href="#home" aria-label="SpecOn 스펙온 처음으로">Spec<span class="mini-switch">On</span></a>
+    <nav aria-label="단계">
+      <a href="#file" data-tab="file"><span>1</span>내 포트폴리오</a>
+      <a href="#match" data-tab="match"><span>2</span>자소서 매칭</a>
+      <a href="#interview" data-tab="interview"><span>3</span>AI 모의 면접</a>
+      <a href="#status" data-tab="status">준비 현황</a>
+    </nav>
+    <button class="chip-btn" data-sample type="button">예시로 채우기</button>
+  </div>
 </header>
-<p id="notice" class="notice" role="status" hidden></p>
 
 <main>
-  <section id="view-file" class="view">
+  <section id="view-home">
+    <div class="hero" id="hero" data-on="false">
+      <h1 class="word">
+        <span class="sr">SpecOn 스펙온</span>
+        <span aria-hidden="true">Spec</span><button id="power" class="switch" type="button" role="switch" aria-checked="false" aria-label="스펙 켜기"><span class="on">On</span><i></i></button>
+      </h1>
+      <p class="hero-sub">내 스펙을 켜고, 기업에 맞추다</p>
+      <p class="hero-ko">스펙온은 가진 경험을 근거로 보여주는 취업 준비 웹앱이에요</p>
+      <div class="hero-btns">
+        <a class="btn dark" href="#file">시작하기</a>
+        <button class="btn white" data-sample data-go="file" type="button">예시로 둘러보기</button>
+      </div>
+    </div>
+    <div class="wrap flow">
+      <h2>한 번 적은 경험이<br>면접까지 이어져요</h2>
+      <p class="flow-sub">가상 인물의 경험 하나가 세 화면에서 이렇게 쓰여요</p>
+      <div class="flow-grid">
+        <a href="#file" class="flow-card c1">
+          <strong>내 포트폴리오</strong>
+          <span>해 온 일을 적으면 카드로 정리돼요</span>
+          <div class="peek"><small>프로젝트</small><b>학과 축제 인스타그램 운영</b><p>3주 동안 게시물 12개, 팔로워 80명에서 310명</p></div>
+        </a>
+        <a href="#match" class="flow-card c2">
+          <strong>자소서 매칭</strong>
+          <span>공고가 찾는 것과 근거를 짝지어요</span>
+          <div class="peek"><small>SNS 채널 운영과 콘텐츠 제작</small><b><mark>학과 축제 인스타그램 운영</mark></b><small>데이터 분석 도구 경험</small><b class="pen">적어 둔 게 없어요</b></div>
+        </a>
+        <a href="#interview" class="flow-card c3">
+          <strong>AI 모의 면접</strong>
+          <span>내 경험을 읽은 면접관이 파고들어요</span>
+          <div class="peek"><small>경험 질문</small><b>팔로워가 310명으로 늘었는데, 어떤 게시물이 가장 효과가 있었나요?</b></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-file" class="wrap view" hidden>
     <div class="lead">
-      <h1>내가 해 온 일을 적어 두세요</h1>
-      <p>여기 적은 내용이 공고 비교와 면접 질문에 그대로 쓰여요.</p>
+      <h1>내 포트폴리오</h1>
+      <p>해 온 일을 하나씩 적어 두세요. 자소서 매칭과 면접 질문에 그대로 쓰여요.</p>
+    </div>
+    <div class="panel no-print">
+      <div class="row two">
+        <label>이름<input id="name" maxlength="20" placeholder="AI로 보내지 않아요" autocomplete="off"></label>
+        <label>한 줄 소개<input id="headline" maxlength="60" placeholder="예: 글로 사람을 모으는 마케터 지망생" autocomplete="off"></label>
+      </div>
+      <form id="item-form">
+        <fieldset class="types">
+          <legend>자료 종류</legend>
+          <label><input type="radio" name="type" value="경험" checked><span>경험</span></label>
+          <label><input type="radio" name="type" value="프로젝트"><span>프로젝트</span></label>
+          <label><input type="radio" name="type" value="자격증"><span>자격증</span></label>
+          <label><input type="radio" name="type" value="역량"><span>역량</span></label>
+        </fieldset>
+        <div class="row item-row">
+          <label>제목<input id="item-title" maxlength="80" placeholder="예: 학과 축제 인스타그램 운영" autocomplete="off"></label>
+          <label>한 일과 결과<textarea id="item-detail" rows="3" maxlength="500" placeholder="내가 맡은 일, 기간, 숫자로 말할 수 있는 결과를 적어 주세요"></textarea></label>
+        </div>
+        <div class="form-end">
+          <button class="btn" id="item-submit" type="submit">자료 추가</button>
+          <button class="btn line" id="item-cancel" type="button" hidden>고치기 취소</button>
+        </div>
+      </form>
+    </div>
+    <div class="grid-head">
+      <div><h2 id="paper-name"></h2><p id="paper-headline"></p></div>
+      <div class="tools no-print">
+        <label class="inline">순서 <select id="order"><option value="input">입력한 순서</option><option value="fit">공고에 맞춘 순서</option></select></label>
+        <button class="chip-btn" id="print" type="button">인쇄 · PDF 저장</button>
+      </div>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section id="view-match" class="wrap view" hidden>
+    <div class="lead">
+      <h1>자소서 매칭</h1>
+      <p>근거가 있으면 <mark>칠하고</mark>, 없으면 없다고 <span class="pen">적어요</span></p>
     </div>
     <div class="split">
-      <div class="desk">
-        <div class="field-row">
-          <label>이름<input id="name" maxlength="20" placeholder="AI로 보내지 않아요" autocomplete="off"></label>
-          <label>한 줄 소개<input id="headline" maxlength="60" placeholder="예: 글로 사람을 모으는 마케터 지망생" autocomplete="off"></label>
-        </div>
-        <form id="item-form">
-          <fieldset class="types">
-            <legend>자료 종류</legend>
-            <label><input type="radio" name="type" value="경험" checked><span>경험</span></label>
-            <label><input type="radio" name="type" value="프로젝트"><span>프로젝트</span></label>
-            <label><input type="radio" name="type" value="자격증"><span>자격증</span></label>
-            <label><input type="radio" name="type" value="역량"><span>역량</span></label>
-          </fieldset>
-          <label>제목<input id="item-title" maxlength="80" placeholder="예: 학과 축제 인스타그램 운영" autocomplete="off"></label>
-          <label>한 일과 결과<textarea id="item-detail" rows="4" maxlength="500" placeholder="내가 맡은 일, 기간, 숫자로 말할 수 있는 결과를 적어 주세요"></textarea></label>
-          <button class="btn" type="submit">자료 추가</button>
-        </form>
-        <p class="privacy">자료는 이 브라우저에만 저장돼요. AI 버튼을 누를 때만 자료 내용이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요.</p>
-      </div>
-      <div>
-        <div class="paper-tools">
-          <label class="inline">순서
-            <select id="order"><option value="input">입력한 순서</option><option value="fit">공고에 맞춘 순서</option></select>
-          </label>
-          <button class="text-btn" id="print" type="button">인쇄 · PDF 저장</button>
-        </div>
-        <article id="paper" class="paper" aria-label="포트폴리오 미리보기"></article>
-      </div>
+      <form id="match-form" class="panel">
+        <label>회사와 직무<input id="company" maxlength="60" placeholder="예: 푸른상점 콘텐츠 마케터" autocomplete="off"></label>
+        <label>채용공고<textarea id="posting" rows="9" maxlength="3000" placeholder="주요 업무, 자격 요건, 우대 사항을 복사해서 붙여넣어 주세요"></textarea></label>
+        <label>내 자소서 <small>없으면 비워 두세요</small><textarea id="letter" rows="9" maxlength="2000" placeholder="쓰고 있는 자소서를 붙여넣으면 근거 없는 말과 빠진 강점을 짚어 줘요"></textarea></label>
+        <button class="btn" type="submit">맞춰 보기</button>
+      </form>
+      <div id="match-result" class="result" aria-live="polite"></div>
     </div>
   </section>
 
-  <section id="view-match" class="view" hidden>
+  <section id="view-interview" class="wrap view" hidden>
+    <div id="stage" aria-live="polite"></div>
+  </section>
+
+  <section id="view-status" class="wrap view" hidden>
     <div class="lead">
-      <h1>공고가 찾는 사람과 나를 맞춰 봐요</h1>
-      <p>근거가 있는 것만 <mark>칠하고</mark>, 없으면 없다고 <span class="pen">적어요</span></p>
+      <h1>준비 현황</h1>
+      <p>합격 확률이나 점수 대신, 한 일과 남은 일을 보여줘요.</p>
     </div>
-    <form id="match-form" class="posting">
-      <label>회사와 직무<input id="company" maxlength="60" placeholder="예: 푸른상점 콘텐츠 마케터" autocomplete="off"></label>
-      <label>채용공고 붙여넣기<textarea id="posting" rows="8" maxlength="3000" placeholder="주요 업무, 자격 요건, 우대 사항을 복사해서 붙여넣어 주세요"></textarea></label>
-      <button class="btn" type="submit">내 자료와 맞춰 보기</button>
-    </form>
-    <div id="match-result" aria-live="polite"></div>
-  </section>
-
-  <section id="view-interview" class="view" hidden>
-    <div id="interview" aria-live="polite"></div>
+    <div id="ready" class="ready-grid"></div>
+    <div class="grid-head"><div><h2>지원 목록</h2><p>지원 상태는 직접 바꿀 때만 바뀌어요</p></div></div>
+    <div class="panel">
+      <form id="app-form" class="row app-row">
+        <label>회사와 직무<input id="app-company" maxlength="60" placeholder="예: 푸른상점 콘텐츠 마케터" autocomplete="off"></label>
+        <label>마감일<input id="app-due" type="date"></label>
+        <button class="btn" type="submit">담기</button>
+      </form>
+      <ul id="apps" class="apps"></ul>
+    </div>
   </section>
 </main>
+
+<footer>
+  <div class="wrap foot">
+    <div><b>SpecOn</b><p>스펙온, 2026 연성대 AI 해커톤 4팀</p></div>
+    <p>적은 내용은 이 브라우저에만 저장돼요. AI 버튼을 누를 때만 자료, 공고, 자소서, 답변이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요.</p>
+    <a href="https://github.com/Kimjujag/fitnote-app" rel="noopener" target="_blank">GitHub에서 코드 보기</a>
+  </div>
+</footer>
+<p id="notice" class="notice" role="status" hidden></p>
 <script src="sample.js"></script>
 <script src="app.js"></script>
 </body>
