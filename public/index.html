@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핏노트 | 내 경험으로 준비하는 취업</title>
+<meta name="description" content="내 경험을 정리하고, 채용공고와 맞춰 보고, 그 내용으로 면접을 연습해요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 13h24v10H4z' fill='%23ffe14d'/><path d='M6 19l7 6L27 6' fill='none' stroke='%231d46c9' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#file"><mark>핏</mark>노트</a>
+  <nav aria-label="단계">
+    <a href="#file" data-tab="file">내 자료</a>
+    <a href="#match" data-tab="match">공고에 맞추기</a>
+    <a href="#interview" data-tab="interview">면접 연습</a>
+  </nav>
+  <button class="text-btn" id="fill-sample" type="button">예시로 채우기</button>
+</header>
+<p id="notice" class="notice" role="status" hidden></p>
+
+<main>
+  <section id="view-file" class="view">
+    <div class="lead">
+      <h1>내가 해 온 일을 적어 두세요</h1>
+      <p>여기 적은 내용이 공고 비교와 면접 질문에 그대로 쓰여요.</p>
+    </div>
+    <div class="split">
+      <div class="desk">
+        <div class="field-row">
+          <label>이름<input id="name" maxlength="20" placeholder="AI로 보내지 않아요" autocomplete="off"></label>
+          <label>한 줄 소개<input id="headline" maxlength="60" placeholder="예: 글로 사람을 모으는 마케터 지망생" autocomplete="off"></label>
+        </div>
+        <form id="item-form">
+          <fieldset class="types">
+            <legend>자료 종류</legend>
+            <label><input type="radio" name="type" value="경험" checked><span>경험</span></label>
+            <label><input type="radio" name="type" value="프로젝트"><span>프로젝트</span></label>
+            <label><input type="radio" name="type" value="자격증"><span>자격증</span></label>
+            <label><input type="radio" name="type" value="역량"><span>역량</span></label>
+          </fieldset>
+          <label>제목<input id="item-title" maxlength="80" placeholder="예: 학과 축제 인스타그램 운영" autocomplete="off"></label>
+          <label>한 일과 결과<textarea id="item-detail" rows="4" maxlength="500" placeholder="내가 맡은 일, 기간, 숫자로 말할 수 있는 결과를 적어 주세요"></textarea></label>
+          <button class="btn" type="submit">자료 추가</button>
+        </form>
+        <p class="privacy">자료는 이 브라우저에만 저장돼요. AI 버튼을 누를 때만 자료 내용이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요.</p>
+      </div>
+      <div>
+        <div class="paper-tools">
+          <label class="inline">순서
+            <select id="order"><option value="input">입력한 순서</option><option value="fit">공고에 맞춘 순서</option></select>
+          </label>
+          <button class="text-btn" id="print" type="button">인쇄 · PDF 저장</button>
+        </div>
+        <article id="paper" class="paper" aria-label="포트폴리오 미리보기"></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-match" class="view" hidden>
+    <div class="lead">
+      <h1>공고가 찾는 사람과 나를 맞춰 봐요</h1>
+      <p>근거가 있는 것만 <mark>칠하고</mark>, 없으면 없다고 <span class="pen">적어요</span></p>
+    </div>
+    <form id="match-form" class="posting">
+      <label>회사와 직무<input id="company" maxlength="60" placeholder="예: 푸른상점 콘텐츠 마케터" autocomplete="off"></label>
+      <label>채용공고 붙여넣기<textarea id="posting" rows="8" maxlength="3000" placeholder="주요 업무, 자격 요건, 우대 사항을 복사해서 붙여넣어 주세요"></textarea></label>
+      <button class="btn" type="submit">내 자료와 맞춰 보기</button>
+    </form>
+    <div id="match-result" aria-live="polite"></div>
+  </section>
+
+  <section id="view-interview" class="view" hidden>
+    <div id="interview" aria-live="polite"></div>
+  </section>
+</main>
+<script src="sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
