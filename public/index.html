@@ -26,38 +26,50 @@
 
 <main>
   <section id="view-home">
-    <div class="hero" id="hero" data-on="false">
-      <h1 class="word">
-        <span class="sr">SpecOn 스펙온</span>
-        <span aria-hidden="true">Spec</span><button id="power" class="switch" type="button" role="switch" aria-checked="false" aria-label="스펙 켜기"><span class="on">On</span><i></i></button>
-      </h1>
-      <p class="hero-sub">내 스펙을 켜고, 기업에 맞추다</p>
-      <p class="hero-ko">스펙온은 가진 경험을 근거로 보여주는 취업 준비 웹앱이에요</p>
-      <div class="hero-btns">
-        <a class="btn dark" href="#file">시작하기</a>
-        <button class="btn white" data-sample data-go="file" type="button">예시로 둘러보기</button>
+    <div class="story" id="story">
+      <div class="scene" id="scene" data-page="0" data-on="false">
+        <div class="sky" aria-hidden="true"><i class="y"></i><i class="b"></i><i class="c"></i><i class="w"></i></div>
+        <div class="say mid now">
+          <h1 class="word"><span class="sr">SpecOn 스펙온</span><span aria-hidden="true">Spec</span><button id="power" class="switch" type="button" role="switch" aria-checked="false" aria-label="스펙 켜기"><span class="on">On</span><i></i></button></h1>
+          <p class="hero-sub">내 스펙을 켜고, 기업에 맞추다</p>
+          <p class="hero-ko">스펙온은 가진 경험을 근거로 보여주는 취업 준비 웹앱이에요</p>
+          <div class="hero-btns"><a class="btn dark" href="#file">시작하기</a><button class="btn white" data-sample data-go="file" type="button">예시로 둘러보기</button></div>
+        </div>
+        <div class="say side">
+          <p class="what">내 포트폴리오</p>
+          <h2>해 온 일을<br>한 번만 적어요</h2>
+          <p>AI가 문장을 다듬고, 빠진 내용은 되물어요. 없는 말을 대신 지어내지 않아요.</p>
+          <div><a class="btn dark" href="#file">포트폴리오 적기</a></div>
+        </div>
+        <div class="say side">
+          <p class="what">자소서 매칭</p>
+          <h2>있으면 칠하고<br>없으면 없다고 해요</h2>
+          <p>공고가 찾는 것마다 내 경험에서 근거를 찾아요. 자소서에 쓴 근거 없는 말도 짚어요.</p>
+          <div><a class="btn dark" href="#match">공고와 맞춰 보기</a></div>
+        </div>
+        <div class="say side">
+          <p class="what">AI 모의 면접</p>
+          <h2>내 경험을 읽고<br>파고들어요</h2>
+          <p>답하면 약한 곳에 밑줄을 긋고, 그 자리에서 꼬리 질문을 던져요.</p>
+          <div><a class="btn dark" href="#interview">면접 보기</a></div>
+        </div>
+        <div class="say mid end">
+          <h2>이제 내 스펙을<br>켤 차례예요</h2>
+          <div class="hero-btns"><a class="btn dark" href="#file">시작하기</a><button class="btn white" data-sample data-go="file" type="button">예시로 둘러보기</button></div>
+        </div>
+        <div class="desk" aria-hidden="true"><div class="desk-in">
+          <div class="slip s1"><small>공고가 찾는 것</small><strong>SNS 채널 운영과 콘텐츠 제작</strong></div>
+          <div class="exp"><small>프로젝트 (가상 인물)</small><b>학과 축제 인스타그램 운영</b><p>3주 동안 게시물 12개를 올렸고, 팔로워가 80명에서 310명으로 늘었어요.</p></div>
+          <div class="hand pen">어떤 게시물이 가장 반응이 좋았나요?</div>
+          <div class="slip s2"><small>공고가 찾는 것</small><strong>데이터 분석 도구 사용 경험</strong><span class="pen">적어 둔 게 없어요</span></div>
+          <div class="q"><small>경험 질문</small><strong>팔로워가 310명으로 늘어난 이유를 어떻게 분석했나요?</strong></div>
+          <div class="a">반응을 보고 <u>재미있는 글을 더 올렸습니다.</u></div>
+          <div class="f">어떤 글이 재미있었다는 걸 어떻게 확인했나요?</div>
+        </div></div>
+        <ol class="dots" aria-label="첫 화면 순서"></ol>
+        <button class="down" type="button">내려서 보기</button>
       </div>
-    </div>
-    <div class="wrap flow">
-      <h2>한 번 적은 경험이<br>면접까지 이어져요</h2>
-      <p class="flow-sub">가상 인물의 경험 하나가 세 화면에서 이렇게 쓰여요</p>
-      <div class="flow-grid">
-        <a href="#file" class="flow-card c1">
-          <strong>내 포트폴리오</strong>
-          <span>해 온 일을 적으면 카드로 정리돼요</span>
-          <div class="peek"><small>프로젝트</small><b>학과 축제 인스타그램 운영</b><p>3주 동안 게시물 12개, 팔로워 80명에서 310명</p></div>
-        </a>
-        <a href="#match" class="flow-card c2">
-          <strong>자소서 매칭</strong>
-          <span>공고가 찾는 것과 근거를 짝지어요</span>
-          <div class="peek"><small>SNS 채널 운영과 콘텐츠 제작</small><b><mark>학과 축제 인스타그램 운영</mark></b><small>데이터 분석 도구 경험</small><b class="pen">적어 둔 게 없어요</b></div>
-        </a>
-        <a href="#interview" class="flow-card c3">
-          <strong>AI 모의 면접</strong>
-          <span>내 경험을 읽은 면접관이 파고들어요</span>
-          <div class="peek"><small>경험 질문</small><b>팔로워가 310명으로 늘었는데, 어떤 게시물이 가장 효과가 있었나요?</b></div>
-        </a>
-      </div>
+      <div class="snaps" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -146,6 +158,7 @@
 </footer>
 <p id="notice" class="notice" role="status" hidden></p>
 <script src="sample.js"></script>
+<script src="story.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

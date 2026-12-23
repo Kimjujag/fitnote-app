@@ -73,7 +73,7 @@ function sampleOffer(task) {
 }
 
 /* 첫 화면 스위치 */
-function power(on) { $("hero").dataset.on = on; $("power").setAttribute("aria-checked", on); }
+function power(on) { $("scene").dataset.on = on; $("power").setAttribute("aria-checked", on); }
 $("power").addEventListener("click", () => power($("power").getAttribute("aria-checked") !== "true"));
 setTimeout(() => power(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700);
 
@@ -406,7 +406,9 @@ function route() {
   for (const t of TABS) $("view-" + t).hidden = t !== tab;
   document.querySelectorAll("nav a").forEach((a) => a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   window.scrollTo(0, 0);
+  story.on(tab === "home");
 }
+document.querySelector(".logo").addEventListener("click", () => { if (!$("view-home").hidden) story.go(0); });
 const FIELDS = ["name", "headline", "company", "posting", "letter"];
 function fillInputs() { for (const id of FIELDS) $(id).value = state[id]; }
 for (const id of FIELDS) $(id).addEventListener("input", (e) => {
