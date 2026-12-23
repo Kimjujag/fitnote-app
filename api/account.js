@@ -1,5 +1,6 @@
 // 회원가입, 로그인, 자료 저장. Supabase 주소와 키는 환경변수로만 읽고, 로그인 정보는 화면 코드가 읽을 수 없는 쿠키에 둔다.
 const MAX = 300000;
+const JOBS = ["마케팅", "기획", "디자인", "개발", "영업", "경영지원", "게임", "기타"];
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const MESSAGES = {
   invalid_credentials: [401, "이메일이나 비밀번호가 맞지 않아요."],
@@ -59,6 +60,16 @@ module.exports = async function handler(req, res) {
       if (!session || !session.access_token) return res.status(200).json({ confirm: true });
       setCookies(req, res, session);
       return res.status(200).json({ email: session.user.email });
+    }
+
+    // 내 위치 확인: 로그인 없이 쓰고, 이름이나 이메일은 받지 않는다.
+    if (action === "compare" || action === "compare_delete") {
+      const { id, job, projects, certs, acts, lang } = input;
+      if (typeof id !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) throw fail(400, "잘못된 요청이에요.");
+      if (action === "compare_delete") { await supabase("/rest/v1/rpc/specon_compare_delete", { body: { p_id: id } }); return res.status(200).json({ ok: true }); }
+      if (!JOBS.includes(job)) throw fail(400, "직무를 골라 주세요.");
+      if (![projects, certs, acts].every((n) => Number.isInteger(n) && n >= 0 && n <= 20)) throw fail(400, "숫자는 0에서 20 사이로 적어 주세요.");
+      return res.status(200).json(await supabase("/rest/v1/rpc/specon_compare", { body: { p_id: id, p_job: job, p_projects: projects, p_certs: certs, p_lang: lang === true, p_acts: acts } }));
     }
 
     const cookies = readCookies(req);
