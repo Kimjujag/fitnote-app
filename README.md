@@ -27,3 +27,5 @@
 ## 배포
 
 Vercel에서 저장소를 가져오고 환경변수 `GROQ_API_KEY`, `GROQ_MODEL`을 등록해요. 로그인까지 쓰려면 Supabase에서 `docs/login.sql`을 실행하고 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`도 등록해요.
+
+이미지를 읽는 모델은 `GROQ_VISION_MODEL`로 바꿀 수 있어요. 등록하지 않으면 `qwen/qwen3.8-27b`를 써요. PDF는 브라우저에서 `public/vendor`의 pdf.js로 읽어요.

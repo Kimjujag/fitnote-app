@@ -1,5 +1,7 @@
 GROQ_API_KEY=여기에_본인_키
 GROQ_MODEL=openai/gpt-oss-20b
+# 이미지를 읽는 모델. 안 적으면 아래 모델을 쓴다
+GROQ_VISION_MODEL=qwen/qwen3.8-27b
 # 로그인을 쓸 때만 넣는다 (Supabase > Settings > API Keys)
 SUPABASE_URL=여기에_프로젝트_주소
 SUPABASE_PUBLISHABLE_KEY=여기에_publishable_키

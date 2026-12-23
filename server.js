@@ -14,7 +14,7 @@ try {
 
 const API = { "/api/ai": require("./api/ai.js"), "/api/account": require("./api/account.js") };
 const PUBLIC = path.join(__dirname, "public");
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png" };
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
