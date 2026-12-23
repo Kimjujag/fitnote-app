@@ -439,12 +439,26 @@ for (const id of FIELDS) $(id).addEventListener("input", (e) => {
   save();
   if (id === "name") renderCards();
 });
+// 예시 지원 목록의 날짜는 누른 날을 기준으로 현지 날짜로 만든다.
+function dayFromNow(n) {
+  if (n == null) return "";
+  const now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n), two = (v) => String(v).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+function sampleApps() {
+  const mine = state.apps.filter((a) => !String(a.id).startsWith("sample-"));
+  const samples = SAMPLE.apps.map(({ dueIn, interviewIn, ...a }) => ({ ...a, due: dayFromNow(dueIn), interview: dayFromNow(interviewIn) }));
+  return [...mine, ...samples.slice(0, Math.max(0, 20 - mine.length))];
+}
+function fillSample() {
+  stopAnswer(); drafts = {}; failed = ""; editing = ""; selected = SAMPLE.items[0].id; kind = "전체";
+  const peerNow = state.peer && Object.keys(state.peer).length ? state.peer : structuredClone(SAMPLE.peer);
+  state = { ...structuredClone(EMPTY), apps: sampleApps(), peer: peerNow, ...structuredClone({ name: SAMPLE.name, items: SAMPLE.items, company: SAMPLE.company, posting: SAMPLE.posting, letter: SAMPLE.letter }) };
+}
 document.querySelectorAll("[data-sample]").forEach((button) => button.addEventListener("click", () => {
   const mine = state.items.length > 0 && !state.items.every((i) => SAMPLE.items.some((s) => s.id === i.id));
   if (mine && !confirm("지금 적은 자료를 지우고 예시로 바꿀까요?")) return;
-  stopAnswer(); drafts = {}; failed = ""; editing = ""; selected = SAMPLE.items[0].id; kind = "전체";
-  state = { ...structuredClone(EMPTY), apps: state.apps, peer: state.peer, ...structuredClone({ name: SAMPLE.name, items: SAMPLE.items, company: SAMPLE.company, posting: SAMPLE.posting, letter: SAMPLE.letter }) };
-  save(); fillInputs(); render();
+  fillSample(); save(); fillInputs(); render();
   notice("가상 인물의 자료로 채웠어요.", true);
   if (button.dataset.go || !["#file", "#match"].includes(location.hash)) go("file");
 }));

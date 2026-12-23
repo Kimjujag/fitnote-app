@@ -87,7 +87,27 @@ async function logout() {
 }
 $("account").addEventListener("click", () => { account.email ? accountPage() : (account.mode = "login", loginForm()); $("login").showModal(); });
 $("login-close").addEventListener("click", () => $("login").close());
-(async () => {
+/* 완성 화면(?demo=full): 영상 촬영용. 미리 넣어 둔 결과로 채우고 서버나 AI에는 아무것도 보내지 않는다. */
+function runDemo() {
+  const url = new URL(location.href);
+  if (url.searchParams.get("demo") !== "full") return;
+  if (account.email) return notice("로그아웃한 뒤에 다시 열어 주세요.");
+  if (hasWork(state) && !confirm("지금 적은 자료를 지우고 예시로 바꿀까요?")) return;
+  fillSample();
+  const { itemId, ...polished } = structuredClone(SAMPLE.done.polished), item = itemById(itemId);
+  if (item) item.polished = polished;
+  Object.assign(state, { match: structuredClone(SAMPLE.match), matchSample: true, letterResult: structuredClone(SAMPLE.letterResult), letterSample: true, questions: structuredClone(SAMPLE.questions.questions), questionsSample: true, current: 0 });
+  Object.assign(state.questions[0], { draft: SAMPLE.done.answer, answer: SAMPLE.done.answer, review: structuredClone(SAMPLE.done.review), time: 0, spoken: false });
+  if (!state.peer.joined) {
+    state.peer = structuredClone(SAMPLE.peer);
+    const me = peerInput();
+    Object.assign(state.peer, me, { result: samplePeers(me), sample: true, tip: "" });
+  }
+  save(); fillInputs(); render();
+  url.searchParams.delete("demo"); url.hash = "status"; history.replaceState(null, "", url);
+  route(); notice("가상 인물의 자료로 채웠어요.", true);
+}
+async function startAccount() {
   try {
     const result = await callAccount("status");
     if (!result.ready) return;
@@ -98,4 +118,5 @@ $("login-close").addEventListener("click", () => $("login").close());
     const { data } = await callAccount("load");
     if (hasWork(data) && !isDirty()) useData(data);
   } catch { /* 로그인을 못 써도 나머지 기능은 그대로 쓴다 */ }
-})();
+}
+startAccount().finally(runDemo);
