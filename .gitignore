@@ -1,0 +1,7 @@
+.env.local
+.env
+.vscode/
+.agents/
+.claude/
+.vercel/
+node_modules/
