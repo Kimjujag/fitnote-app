@@ -74,7 +74,7 @@ ${itemLines([item])}
     if (!items.length) throw new InputError("내 자료를 먼저 하나 이상 넣어 주세요.");
     if (posting.length < 30) throw new InputError("채용공고 내용을 30자 이상 붙여넣어 주세요.");
     return {
-      prompt: `채용공고가 요구하는 것을 5~7개 뽑고, 지원자 자료에서 근거를 찾아 짝지어.
+      prompt: `채용공고의 요구 사항을 최대 8개 뽑고, 지원자 자료에서 근거를 찾아 짝지어. 우대 사항도 빠뜨리지 말고, 지원자에게 없는 것도 반드시 넣어.
 
 <공고>
 ${posting}
@@ -92,10 +92,10 @@ ${itemLines(items)}
 - 자격증이나 짧은 경험도 요구 사항과 맞으면 근거로 인정한다
 
 출력 형식:
-{"requirements":[{"name":"요구 사항","status":"met|partial|missing","evidence":자료 번호 또는 0,"reason":"판단한 이유 한 문장"}],"prepare":[{"what":"준비할 것","why":"공고의 어떤 요구 때문인지"}]}
+{"requirements":[{"name":"요구 사항","status":"met|partial|missing","evidence":자료 번호 또는 0,"reason":"판단한 이유 한 문장. 예: 게시물 12개를 만든 기록이 있어요."}],"prepare":[{"what":"준비할 것","why":"공고의 어떤 요구 때문인지 한 문장. 예: 우대 사항에 있는데 자료에는 없어요."}]}
 prepare는 부족한 것 위주로 최대 3개.`,
       check(r) {
-        const requirements = list(r.requirements, 7)
+        const requirements = list(r.requirements, 8)
           .map((q) => {
             const evidenceId = findItemId(q && q.evidence, items);
             let status = ["met", "partial", "missing"].includes(q && q.status) ? q.status : "missing";
@@ -142,7 +142,7 @@ ${gaps.join(", ") || "정리된 내용 없음"}
 구성: 내 경험을 자세히 캐묻는 질문 3개, 직무 질문 1개, 부족한 부분을 묻는 질문 1개.
 
 출력 형식:
-{"questions":[{"question":"질문 한 문장","kind":"경험|직무|약점","item":관련 자료 번호 또는 0,"intent":"면접관이 확인하려는 것 한 문장"}]}`,
+{"questions":[{"question":"질문 한 문장","kind":"경험|직무|약점","item":관련 자료 번호 또는 0,"intent":"면접관이 확인하려는 것 한 문장. 예: 성과의 이유를 스스로 분석했는지 확인해요."}]}`,
       check(r) {
         const questions = list(r.questions, 5)
           .map((q) => ({
@@ -174,7 +174,7 @@ ${itemLines(items)}
 </지원자 자료>
 
 출력 형식:
-{"quote":"답변에서 가장 약한 부분을 그대로 옮긴 짧은 구절","weak":"왜 약한지 한두 문장","good":"잘한 점 한 문장. 없으면 빈 문자열","useItem":"자료에 있는데 답변에서 빠진 내용 한 문장. 없으면 빈 문자열","followup":"답변의 빈틈을 파고드는 꼬리 질문 한 문장"}`,
+{"quote":"답변에서 가장 약한 부분을 그대로 옮긴 짧은 구절","weak":"왜 약한지 한두 문장. 예: 무엇을 어떻게 했는지가 없어요.","good":"<답변>에 실제로 적힌 말 중 잘한 점 한 문장. 자료에만 있는 내용은 쓰지 않는다. 없으면 빈 문자열","useItem":"자료에 있는데 답변에서 빠진 내용 한 문장. 예: 게시물 12개를 만든 내용이 빠졌어요. 없으면 빈 문자열","followup":"답변의 빈틈을 파고드는 꼬리 질문 한 문장"}`,
       check(r) {
         const quote = text(r.quote, 150);
         const out = {
