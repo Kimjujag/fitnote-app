@@ -35,7 +35,7 @@ function paper(pick, items, name) {
   else if (kind === "side") { const small = grouped(["역량", "자격증"]); if (small.length) head.append(...small); body = grouped(small.length ? ["프로젝트", "경험"] : TYPE_ORDER); }
   else body = mainFirst(items).map(entry);
   const c = pick.colors, gap = { wide: 1.3, tight: 0.75 }[pick.spacing] || 1;
-  const style = c ? `--pb:${c.bg};--pi:${c.ink};--pa:${c.accent};--ps:${c.soft};--po:${c.on};--g:${gap}` : null;
+  const style = c ? `--pb:${c.bg};--pi:${c.ink};--pa:${c.accent};--pf:${c.panel || c.accent};--pl:${c.big || c.accent};--ps:${c.soft};--po:${c.on};--g:${gap}` : null;
   return h("div", { class: "paper-box" }, h("div", { class: `paper p-${kind}${c ? ` themed f-${pick.font}` : ""}`, style }, head, h("div", { class: "p-body" }, body)));
 }
 function renderPapers() {
@@ -46,7 +46,7 @@ function renderPapers() {
   if (!has) { $("design-why").textContent = "포트폴리오 파일이나 나의 경험으로 어울리는 디자인을 추천해요"; return renderUpload(); }
   let list;
   if (ai) {
-    list = ai.picks.map((p, i) => ({ id: "a" + i, pick: p, name: p.name, more: [h("span", { class: "swatches" }, ["bg", "ink", "accent", "soft"].map((k) => h("i", { style: `background:${p.colors[k]}`, title: p.colors[k] }))), h("span", { class: "design-spec" }, `${FONT_NAMES[p.font]}, ${SPACING_NAMES[p.spacing]}`), h("span", { class: "design-spec" }, LAYOUT_NAMES[p.layout]), h("span", { class: "design-note" }, p.why)] }));
+    list = ai.picks.map((p, i) => ({ id: "a" + i, pick: p, name: p.name, more: [h("span", { class: "swatches" }, ["bg", "panel", "accent", "ink"].filter((k) => p.colors[k]).map((k) => h("i", { style: `background:${p.colors[k]}`, title: p.colors[k] }))), h("span", { class: "design-spec" }, `${FONT_NAMES[p.font]}, ${SPACING_NAMES[p.spacing]}`), h("span", { class: "design-spec" }, LAYOUT_NAMES[p.layout]), h("span", { class: "design-note" }, p.why)] }));
     $("design-why").textContent = [ai.reference && `레퍼런스에서 본 것: ${ai.reference}`, ai.items ? "올린 파일을 AI가 읽은 내용이니 잘못 읽은 곳이 없는지 확인해 주세요." : !ai.reference && "나의 경험에 적은 자료로 추천했어요"].filter(Boolean).join(" ");
   } else {
     const [best, why] = recommend(items);

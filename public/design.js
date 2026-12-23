@@ -62,7 +62,7 @@ async function readPdf(file) {
   catch (e) { throw new Error(e && e.name === "PasswordException" ? "비밀번호가 걸린 PDF예요. 비밀번호를 풀고 올려 주세요." : "PDF를 열지 못했어요. 다른 파일로 올려 주세요."); }
   try {
     let text = "";
-    for (let n = 1; n <= Math.min(doc.numPages, 12) && text.length < 6000; n++) text += (await (await doc.getPage(n)).getTextContent()).items.map((i) => i.str + (i.hasEOL ? "\n" : " ")).join("") + "\n";
+    for (let n = 1; n <= Math.min(doc.numPages, 12) && text.length < 6000; n++) text += (await (await doc.getPage(n)).getTextContent()).items.map((i) => i.str + (i.hasEOL ? "\n" : "")).join("") + "\n";
     text = text.replace(/[ \t]+/g, " ").trim();
     if (text.replace(/[^가-힣a-zA-Z]/g, "").length >= 40) return { text: mask(text).slice(0, 6000) };
     const images = [];
