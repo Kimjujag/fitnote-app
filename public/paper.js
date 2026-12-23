@@ -24,23 +24,41 @@ function paperBody(item) {
   const p = item.polished;
   return p ? [h("p", {}, [p.summary, p.action].filter(Boolean).join(" ")), p.result && h("p", { class: "p-result" }, p.result)] : item.detail && h("p", {}, item.detail);
 }
-function paper(kind, items) {
-  const head = h("header", {}, h("h3", {}, state.name || "이름"));
+const mainFirst = (items) => [...items.filter((i) => i.type === "프로젝트"), ...items.filter((i) => i.type !== "프로젝트")];
+function paper(pick, items, name) {
+  const kind = pick.layout, head = h("header", {}, h("h3", {}, name || "이름"));
   const entry = (i) => h("article", { class: i.type === "프로젝트" ? "big" : null }, h("small", {}, i.type), h("h4", {}, i.title), paperBody(i));
+  const grouped = (types) => types.filter((t) => items.some((i) => i.type === t)).map((t) => h("section", {}, h("h5", {}, t), h("div", {}, items.filter((i) => i.type === t).map((i) => h("article", {}, h("h4", {}, i.title), paperBody(i))))));
   let body;
   if (kind === "number") body = items.map((i) => h("article", {}, h("strong", { class: lastNumber(i) ? null : "none" }, lastNumber(i) || i.type), h("div", {}, lastNumber(i) && h("small", {}, i.type), h("h4", {}, i.title), paperBody(i))));
-  else if (kind === "project") body = [...items.filter((i) => i.type === "프로젝트"), ...items.filter((i) => i.type !== "프로젝트")].map(entry);
-  else body = TYPE_ORDER.filter((t) => items.some((i) => i.type === t)).map((t) => h("section", {}, h("h5", {}, t), h("div", {}, items.filter((i) => i.type === t).map((i) => h("article", {}, h("h4", {}, i.title), paperBody(i))))));
-  return h("div", { class: "paper-box" }, h("div", { class: `paper p-${kind}` }, head, h("div", { class: "p-body" }, body)));
+  else if (kind === "resume") body = grouped(TYPE_ORDER);
+  else if (kind === "side") { const small = grouped(["역량", "자격증"]); if (small.length) head.append(...small); body = grouped(small.length ? ["프로젝트", "경험"] : TYPE_ORDER); }
+  else body = mainFirst(items).map(entry);
+  const c = pick.colors, gap = { wide: 1.3, tight: 0.75 }[pick.spacing] || 1;
+  const style = c ? `--pb:${c.bg};--pi:${c.ink};--pa:${c.accent};--pf:${c.panel || c.accent};--pl:${c.big || c.accent};--ps:${c.soft};--po:${c.on};--g:${gap}` : null;
+  return h("div", { class: "paper-box" }, h("div", { class: `paper p-${kind}${c ? ` themed f-${pick.font}` : ""}`, style }, head, h("div", { class: "p-body" }, body)));
 }
 function renderPapers() {
-  const items = state.items;
-  $("designs").hidden = !items.length;
-  if (!items.length) return;
-  const [best, why] = recommend(items), chosen = state.design || best;
-  $("design-why").textContent = `${DESIGNS.find((d) => d[0] === best)[1]}: ${why}`;
-  $("design-list").replaceChildren(...DESIGNS.map(([id, name, note]) => h("button", { type: "button", class: "design", "aria-pressed": id === chosen ? "true" : "false", onclick: () => { state.design = id; save(); renderPapers(); } },
-    h("span", { class: "thumb", "aria-hidden": "true" }, paper(id, items)),
-    h("span", { class: "design-name" }, h("b", {}, name), id === best && h("i", {}, "추천")), h("span", { class: "design-note" }, note))));
-  $("paper-view").replaceChildren(paper(chosen, items));
+  const ai = state.designs, items = ai && ai.items ? ai.items : state.items, name = (ai && ai.items && ai.name) || state.name;
+  const has = items.length > 0;
+  for (const id of ["design-list", "paper-bar", "paper-view"]) $(id).hidden = !has;
+  $("design-back").hidden = !ai;
+  if (!has) { $("design-why").textContent = "포트폴리오 파일이나 나의 경험으로 어울리는 디자인을 추천해요"; return renderUpload(); }
+  let list;
+  if (ai) {
+    list = ai.picks.map((p, i) => ({ id: "a" + i, pick: p, name: p.name, more: [h("span", { class: "swatches" }, ["bg", "panel", "accent", "ink"].filter((k) => p.colors[k]).map((k) => h("i", { style: `background:${p.colors[k]}`, title: p.colors[k] }))), h("span", { class: "design-spec" }, `${FONT_NAMES[p.font]}, ${SPACING_NAMES[p.spacing]}`), h("span", { class: "design-spec" }, LAYOUT_NAMES[p.layout]), h("span", { class: "design-note" }, p.why)] }));
+    $("design-why").textContent = [ai.reference && `레퍼런스에서 본 것: ${ai.reference}`, ai.items ? "올린 파일을 AI가 읽은 내용이니 잘못 읽은 곳이 없는지 확인해 주세요." : !ai.reference && "나의 경험에 적은 자료로 추천했어요"].filter(Boolean).join(" ");
+  } else {
+    const [best, why] = recommend(items);
+    list = DESIGNS.map(([id, title, note]) => ({ id, pick: { layout: id }, name: title, best: id === best, more: [h("span", { class: "design-note" }, note)] }));
+    $("design-why").textContent = `아래는 기본 디자인이에요. ${DESIGNS.find((d) => d[0] === best)[1]}은 ${why.replace("추천해요", "잘 맞아요")}`;
+    if (!list.some((d) => d.id === state.design)) state.design = best;
+  }
+  const chosen = list.find((d) => d.id === state.design) || list[0];
+  $("design-list").replaceChildren(...list.map((d) => h("button", { type: "button", class: "design", "aria-pressed": d === chosen ? "true" : "false", onclick: () => { state.design = d.id; save(); renderPapers(); $("paper-bar").scrollIntoView(); } },
+    h("span", { class: "thumb", "aria-hidden": "true" }, paper(d.pick, items, name)),
+    h("span", { class: "design-name" }, h("b", {}, d.name), d.best && h("i", {}, "추천")), d.more)));
+  $("paper-title").textContent = `${chosen.name} 크게 보기`;
+  $("paper-view").replaceChildren(paper(chosen.pick, items, name));
+  renderUpload();
 }

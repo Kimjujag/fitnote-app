@@ -15,8 +15,8 @@ async function callAccount(action, data) {
 function showAccount() {
   $("account").textContent = account.email ? "내 계정" : "로그인";
   $("privacy").textContent = account.email
-    ? "적은 내용은 이 브라우저와 내 계정에 저장돼요. AI 버튼을 누를 때만 자료, 공고, 자소서, 답변이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요."
-    : "로그인하지 않으면 적은 내용은 이 브라우저에만 저장돼요. AI 버튼을 누를 때만 자료, 공고, 자소서, 답변이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요.";
+    ? "적은 내용은 이 브라우저와 내 계정에 저장돼요. AI 버튼을 누를 때만 자료, 공고, 자소서, 답변, 올린 파일의 내용이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요."
+    : "로그인하지 않으면 적은 내용은 이 브라우저에만 저장돼요. AI 버튼을 누를 때만 자료, 공고, 자소서, 답변, 올린 파일의 내용이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요.";
 }
 function useData(data) {
   stopAnswer(); drafts = {}; failed = ""; editing = ""; selected = "";
