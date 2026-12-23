@@ -46,6 +46,22 @@ function findItemId(value, items) {
 
 class InputError extends Error {}
 
+// 공고의 "- 항목" 줄을 코드가 직접 뽑는다. AI가 항목을 빠뜨리거나 쪼개지 못하게 하기 위해서다.
+function readBullets(posting) {
+  let level = "";
+  const found = [];
+  for (const line of posting.split(/\r?\n/)) {
+    const bullet = line.match(/^\s*(?:[-–•·ㆍ*▪■○●✔]|\d{1,2}[.)])\s*(.{2,})$/);
+    if (bullet) found.push({ level, name: bullet[1].trim().slice(0, 100) });
+    else if (/우대/.test(line)) level = "우대";
+    else if (/자격|필수|요건|지원 대상/.test(line)) level = "필수";
+    else if (/업무|하는 일|담당/.test(line)) level = "업무";
+    else if (/복지|혜택|근무|급여|전형|절차|접수|제출|기타/.test(line)) level = "제외";
+  }
+  const useful = found.filter((f) => f.level !== "제외");
+  return useful.length >= 3 ? useful.slice(0, 12) : [];
+}
+
 // 작업마다 "무엇을 시킬지(prompt)"와 "결과를 어떻게 검사할지(check)"를 정한다.
 const TASKS = {
   // 1. 경험 하나를 포트폴리오 문장으로 다듬기
@@ -76,8 +92,16 @@ ${itemLines([item])}
     const posting = text(body.posting, 3000);
     if (!items.length) throw new InputError("포트폴리오에 자료를 먼저 하나 이상 넣어 주세요.");
     if (posting.length < 30) throw new InputError("채용공고 내용을 30자 이상 붙여넣어 주세요.");
+    const bullets = readBullets(posting);
+    const job = bullets.length
+      ? `아래 요구 사항 ${bullets.length}개를 순서대로 하나씩 판단하고, 지원자 자료에서 근거를 찾아 짝지어. 합치거나 나누거나 빼지 말고 no에 번호를 그대로 써.
+
+<요구 사항>
+${bullets.map((b, n) => `${n + 1}. ${b.level ? `[${b.level}] ` : ""}${b.name}`).join("\n")}
+</요구 사항>`
+      : "채용공고의 요구 사항을 최대 10개 뽑고, 지원자 자료에서 근거를 찾아 짝지어. 우대 사항도 빠뜨리지 말고, 지원자에게 없는 것도 반드시 넣어.";
     return {
-      prompt: `채용공고의 요구 사항을 최대 8개 뽑고, 지원자 자료에서 근거를 찾아 짝지어. 우대 사항도 빠뜨리지 말고, 지원자에게 없는 것도 반드시 넣어.
+      prompt: `${job}
 
 <공고>
 ${posting}
@@ -96,14 +120,13 @@ ${itemLines(items)}
 - 자격증이나 짧은 경험도 요구 사항과 맞으면 근거로 인정한다
 
 출력 형식:
-{"requirements":[{"level":"업무|필수|우대","name":"요구 사항","status":"met|partial|unmet|missing","evidence":자료 번호 또는 0,"reason":"판단한 이유 한 문장. 예: 게시물 12개를 만든 기록이 있어요."}],"prepare":[{"what":"준비할 것","why":"공고의 어떤 요구 때문인지 한 문장. 예: 우대 사항에 있는데 자료에는 없어요.","done":"끝났다고 볼 수 있는 기준 한 문장. 예: 분석 화면의 숫자를 말로 설명할 수 있어요."}]}
+{"requirements":[{"no":번호,"level":"업무|필수|우대","name":"요구 사항","status":"met|partial|unmet|missing","evidence":자료 번호 또는 0,"reason":"판단한 이유 한 문장. 예: 게시물 12개를 만든 기록이 있어요."}],"prepare":[{"what":"준비할 것","why":"공고의 어떤 요구 때문인지 한 문장. 예: 우대 사항에 있는데 자료에는 없어요.","done":"끝났다고 볼 수 있는 기준 한 문장. 예: 분석 화면의 숫자를 말로 설명할 수 있어요."}]}
 prepare는 부족한 것 위주로 최대 3개.`,
       check(r) {
-        const requirements = list(r.requirements, 8)
-          .map((q) => {
+        const judge = (q) => {
             const evidenceId = findItemId(q && q.evidence, items);
             let status = ["met", "partial", "unmet", "missing"].includes(q && q.status) ? q.status : "missing";
-            // 근거로 댄 자료가 실제로 없으면 AI가 뭐라고 했든 "부족"으로 바꾼다.
+            // 근거로 댄 자료가 실제로 없으면 AI가 뭐라고 했든 "미확인"으로 바꾼다.
             const demoted = !evidenceId && status !== "missing";
             if (!evidenceId) status = "missing";
             return {
@@ -113,8 +136,15 @@ prepare는 부족한 것 위주로 최대 3개.`,
               evidenceId: status === "missing" ? "" : evidenceId,
               reason: demoted ? "내 자료에서 근거를 찾지 못했어요." : text(q && q.reason, 200),
             };
-          })
-          .filter((q) => q.name);
+        };
+        const answers = list(r.requirements, 12);
+        if (bullets.length && answers.length < bullets.length - 1) return null;
+        const requirements = bullets.length
+          ? bullets.map((b, n) => {
+              const answer = answers.find((q) => Number(q && q.no) === n + 1);
+              return { ...judge(answer || { status: "missing", reason: "AI가 판단하지 못했어요. 다시 맞춰 보세요." }), ...b };
+            })
+          : answers.map(judge).filter((q) => q.name);
         const prepare = list(r.prepare, 3)
           .map((p) => ({ what: text(p && p.what, 100), why: text(p && p.why, 200), done: text(p && p.done, 200) }))
           .filter((p) => p.what);
@@ -147,7 +177,7 @@ ${posting || "없음"}
 
 찾을 것:
 - claims: 자료에 근거가 없는 주장, 또는 자료에 숫자나 사실이 있는데 두루뭉술하게 쓴 부분. 최대 3개
-- missing: 공고와 잘 맞는데 자소서에 안 나온 자료. 최대 2개
+- missing: 공고와 잘 맞는데 자소서에 안 나온 자료. 최대 3개
 
 출력 형식:
 {"claims":[{"quote":"자소서에서 글자 그대로 옮긴 짧은 구절","why":"무엇이 문제인지 한 문장. 예: 데이터 분석을 해 본 기록이 자료에 없어요."}],"missing":[{"item":자료 번호,"why":"왜 넣으면 좋은지 한 문장. 예: 공고가 찾는 글쓰기 경험이에요."}]}`,
@@ -158,9 +188,15 @@ ${posting || "없음"}
           .map((c) => ({ quote: text(c && c.quote, 150), why: text(c && c.why, 200) }))
           .filter((c) => c.quote && c.why && letter.includes(c.quote));
         const seen = new Set();
-        const missing = list(r.missing, 2)
+        // 제목의 낱말이 자소서에 대부분 나오면 이미 쓴 경험으로 본다.
+        const written = (id) => {
+          const words = items.find((i) => i.id === id).title.split(/\s+/).filter((w) => w.length > 1);
+          return words.length > 0 && words.filter((w) => letter.includes(w)).length / words.length > 0.6;
+        };
+        const missing = list(r.missing, 4)
           .map((m) => ({ itemId: findItemId(m && m.item, items), why: text(m && m.why, 200) }))
-          .filter((m) => m.itemId && m.why && !seen.has(m.itemId) && seen.add(m.itemId));
+          .filter((m) => m.itemId && m.why && !written(m.itemId) && !seen.has(m.itemId) && seen.add(m.itemId))
+          .slice(0, 2);
         return r.claims.length && !claims.length && !missing.length ? null : { claims, missing };
       },
     };
