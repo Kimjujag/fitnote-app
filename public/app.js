@@ -1,7 +1,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const KEY = "fitnote-v1";
-const EMPTY = { name: "", headline: "", items: [], company: "", posting: "", letter: "", order: "input", match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, apps: [] };
+const EMPTY = { name: "", headline: "", items: [], company: "", posting: "", letter: "", order: "input", match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, design: "", apps: [] };
 const TABS = ["home", "file", "match", "interview", "status"];
 const STATE = { met: "충족", partial: "일부 충족", unmet: "미충족", missing: "미확인", todo: "준비 필요" };
 const APPLY = ["관심", "준비 중", "지원 완료", "서류 심사", "면접", "결과 대기", "합격", "불합격", "지원 취소"];
@@ -20,6 +20,7 @@ function load() {
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* 저장이 막힌 브라우저에서도 화면은 동작한다 */ }
+  document.dispatchEvent(new Event("specon:save"));
 }
 // 글자는 항상 텍스트로 넣어서 붙여넣은 내용이 코드로 실행되지 않게 한다.
 function h(tag, props, ...children) {
@@ -113,6 +114,8 @@ function renderCards() {
           h("button", { class: "btn small line", type: "button", onclick: () => { delete drafts[item.id]; renderCards(); } }, "안 쓰기"))));
   });
   $("cards").replaceChildren(...(cards.length ? cards : [h("p", { class: "empty" }, "아직 자료가 없어요. 위에서 하나만 적어 보세요.")]));
+  $("to-design").hidden = !state.items.length;
+  renderPapers();
 }
 async function polish(item) {
   const result = await ask("polish", { item });
@@ -155,6 +158,7 @@ $("item-form").addEventListener("submit", (event) => {
 });
 $("order").addEventListener("change", (e) => { state.order = e.target.value; save(); renderCards(); });
 $("print").addEventListener("click", () => window.print());
+$("to-design").addEventListener("click", () => $("designs").scrollIntoView());
 
 /* 2. 자소서 매칭 */
 // 자료에 없다고 해서 못하는 사람으로 단정하지 않는다. 있는지 없는지는 본인이 정한다.
@@ -361,16 +365,22 @@ function renderInterview() {
 }
 
 /* 4. 준비 현황: 합격 확률이나 점수는 보여주지 않는다. 한 일과 할 일만 보여준다. */
-function addApp(company, due, status) {
+function addApp(company, due, status, interview = "") {
   if (state.apps.some((a) => a.company === company)) return notice(`${company}은(는) 이미 지원 목록에 있어요.`, true);
   if (state.apps.length >= 20) return notice("지원 목록은 20개까지 담을 수 있어요.");
-  state.apps.push({ id: "a" + Date.now().toString(36), company, due, status });
+  state.apps.push({ id: "a" + Date.now().toString(36), company, due, interview, status });
   save(); renderStatus(); notice("지원 목록에 담았어요.", true);
 }
-function dday(due) {
-  if (!due) return "마감일 없음";
-  const days = Math.round((new Date(due + "T00:00") - new Date(new Date().toDateString())) / 864e5);
-  return days > 0 ? `${days}일 남음` : days === 0 ? "오늘 마감" : "마감 지남";
+const daysTo = (date) => Math.round((new Date(date + "T00:00") - new Date(new Date().toDateString())) / 864e5);
+function dday(name, date) {
+  if (!date) return null;
+  const days = daysTo(date);
+  return h("span", { class: "dday" + (days < 0 ? " past" : days <= 3 ? " near" : "") }, `${name} ${days > 0 ? `D-${days}` : days === 0 ? "D-Day" : `D+${-days}`}`);
+}
+// 남은 날짜 중 가장 가까운 것부터, 지난 날짜와 날짜 없는 회사는 뒤로 보낸다.
+const nextDay = (a) => Math.min(...[a.due, a.interview].filter(Boolean).map(daysTo).filter((d) => d >= 0), 9999);
+function dateField(a, key, name) {
+  return h("label", { class: "date" }, name, h("input", { type: "date", value: a[key] || null, "aria-label": `${a.company} ${name}`, onchange: (e) => { a[key] = e.target.value; save(); renderStatus(); } }));
 }
 function renderStatus() {
   const polished = state.items.filter((i) => i.polished).length, answered = state.questions.filter((q) => q.review).length;
@@ -382,9 +392,10 @@ function renderStatus() {
     ["interview", "모의 면접", state.questions.length ? `질문 ${state.questions.length}개 중 ${answered}개에 답했어요` : "질문을 만들면 시작해요", !state.questions.length ? "시작 전" : answered === state.questions.length ? "확인 완료" : "진행 중"],
   ];
   $("ready").replaceChildren(...rows.map(([tab, name, detail, label]) => h("a", { class: "ready " + (label === "확인 완료" ? "ok" : label === "시작 전" ? "" : "go"), href: "#" + tab }, h("small", {}, label), h("b", {}, name), h("span", {}, detail))));
-  $("apps").replaceChildren(...(state.apps.length ? state.apps.map((a) => h("li", {},
-    h("div", {}, h("b", {}, a.company), h("small", {}, dday(a.due))),
-    h("input", { type: "date", value: a.due, "aria-label": `${a.company} 마감일`, onchange: (e) => { a.due = e.target.value; save(); renderStatus(); } }),
+  const apps = [...state.apps].sort((a, b) => nextDay(a) - nextDay(b));
+  $("apps").replaceChildren(...(apps.length ? apps.map((a) => h("li", {},
+    h("div", {}, h("b", {}, a.company), h("span", { class: "ddays" }, a.due || a.interview ? [dday("서류", a.due), dday("면접", a.interview)] : h("small", {}, "날짜를 적으면 D-Day가 보여요"))),
+    dateField(a, "due", "서류 마감일"), dateField(a, "interview", "면접일"),
     h("select", { "aria-label": `${a.company} 지원 상태`, onchange: (e) => { a.status = e.target.value; save(); } }, APPLY.map((s) => h("option", { selected: s === a.status }, s))),
     h("button", { class: "text-btn danger", type: "button", onclick: () => { state.apps = state.apps.filter((x) => x !== a); save(); renderStatus(); } }, "삭제")))
     : [h("li", { class: "empty" }, "아직 담은 회사가 없어요. 위에 적거나 자소서 매칭 결과에서 담아 보세요.")]));
@@ -393,8 +404,8 @@ $("app-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const company = $("app-company").value.trim();
   if (!company) { notice("회사 이름을 적어 주세요."); return $("app-company").focus(); }
-  addApp(company, $("app-due").value, "관심");
-  $("app-company").value = $("app-due").value = "";
+  addApp(company, $("app-due").value, "관심", $("app-interview").value);
+  $("app-company").value = $("app-due").value = $("app-interview").value = "";
 });
 
 /* 공통 */

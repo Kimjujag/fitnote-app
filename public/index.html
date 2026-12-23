@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpecOn 스펙온 | 내 스펙을 켜고 기업에 맞춰요</title>
 <meta name="description" content="포트폴리오를 정리하고, 공고와 자소서를 맞춰 보고, 그 내용으로 AI 모의 면접까지 해요.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='1' y='7' width='30' height='18' rx='9' fill='%233182f6'/><circle cx='22' cy='16' r='6.5' fill='white'/></svg>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="icon.png">
 </head>
 <body>
 <header class="top">
@@ -20,7 +20,7 @@
       <a href="#interview" data-tab="interview">AI 모의 면접</a>
       <a href="#status" data-tab="status">준비 현황</a>
     </nav>
-    <button class="chip-btn" data-sample type="button">예시로 채우기</button>
+    <div class="top-btns"><button class="chip-btn" data-sample type="button">예시로 채우기</button><button class="chip-btn login-btn" id="account" type="button" hidden>로그인</button></div>
   </div>
 </header>
 
@@ -57,6 +57,7 @@
           <h2>이제 내 스펙을<br>켤 차례예요</h2>
           <div class="hero-btns"><a class="btn dark" href="#file">시작하기</a><button class="btn white" data-sample data-go="file" type="button">예시로 둘러보기</button></div>
         </div>
+        <div class="cloud" aria-hidden="true"><img src="mascot.webp" width="920" height="660" alt=""></div>
         <div class="desk" aria-hidden="true"><div class="desk-in">
           <div class="slip s1"><small>공고가 찾는 것</small><strong>SNS 채널 운영과 콘텐츠 제작</strong></div>
           <div class="exp"><small>프로젝트 (가상 인물)</small><b>학과 축제 인스타그램 운영</b><p>3주 동안 게시물 12개를 올렸고, 팔로워가 80명에서 310명으로 늘었어요.</p></div>
@@ -105,10 +106,16 @@
       <div><h2 id="paper-name"></h2><p id="paper-headline"></p></div>
       <div class="tools no-print">
         <label class="inline">순서 <select id="order"><option value="input">입력한 순서</option><option value="fit">공고에 맞춘 순서</option></select></label>
-        <button class="chip-btn" id="print" type="button">인쇄 · PDF 저장</button>
+        <button class="chip-btn" id="to-design" type="button">디자인 고르기</button>
       </div>
     </div>
     <div id="cards" class="cards"></div>
+    <div id="designs" class="designs" hidden>
+      <div class="grid-head no-print"><div><h2>포트폴리오 디자인</h2><p id="design-why"></p></div></div>
+      <div id="design-list" class="design-list no-print"></div>
+      <div class="paper-bar no-print"><p>미리 보기</p><button class="btn small" id="print" type="button">이 디자인으로 PDF 저장</button></div>
+      <div id="paper-view" class="paper-view"></div>
+    </div>
   </section>
 
   <section id="view-match" class="wrap view" hidden>
@@ -137,11 +144,12 @@
       <p>합격 확률이나 점수 대신, 한 일과 남은 일을 보여줘요.</p>
     </div>
     <div id="ready" class="ready-grid"></div>
-    <div class="grid-head"><div><h2>지원 목록</h2><p>지원 상태는 직접 바꿀 때만 바뀌어요</p></div></div>
+    <div class="grid-head"><div><h2>지원 목록</h2><p>날짜가 가까운 회사부터 보여요</p></div></div>
     <div class="panel">
       <form id="app-form" class="row app-row">
         <label>회사와 직무<input id="app-company" maxlength="60" placeholder="예: 푸른상점 콘텐츠 마케터" autocomplete="off"></label>
-        <label>마감일<input id="app-due" type="date"></label>
+        <label>서류 마감일<input id="app-due" type="date"></label>
+        <label>면접일<input id="app-interview" type="date"></label>
         <button class="btn" type="submit">담기</button>
       </form>
       <ul id="apps" class="apps"></ul>
@@ -152,13 +160,16 @@
 <footer>
   <div class="wrap foot">
     <div><b>SpecOn</b><p>스펙온, 2026 연성대 AI 해커톤 4팀</p></div>
-    <p>적은 내용은 이 브라우저에만 저장돼요. AI 버튼을 누를 때만 자료, 공고, 자소서, 답변이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요.</p>
+    <p id="privacy">적은 내용은 이 브라우저에만 저장돼요. AI 버튼을 누를 때만 자료, 공고, 자소서, 답변이 AI 서비스(Groq)로 전송되니 주민등록번호나 연락처는 적지 마세요.</p>
     <a href="https://github.com/Kimjujag/fitnote-app" rel="noopener" target="_blank">GitHub에서 코드 보기</a>
   </div>
 </footer>
+<dialog id="login" class="login" aria-label="계정"><button id="login-close" class="login-x" type="button" aria-label="닫기">×</button><img src="mascot.webp" width="920" height="660" alt=""><div id="account-body"></div></dialog>
 <p id="notice" class="notice" role="status" hidden></p>
 <script src="sample.js"></script>
 <script src="story.js"></script>
+<script src="paper.js"></script>
 <script src="app.js"></script>
+<script src="account.js"></script>
 </body>
 </html>
