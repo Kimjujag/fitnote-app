@@ -20,7 +20,7 @@ function showAccount() {
 }
 function useData(data) {
   stopAnswer(); drafts = {}; failed = ""; editing = ""; selected = "";
-  state = { ...structuredClone(EMPTY), ...data };
+  state = upgrade(data); kind = "전체";
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* 화면은 동작한다 */ }
   mark(false); fillInputs(); render();
 }
@@ -73,7 +73,7 @@ async function afterLogin() {
   const done = (text) => { $("login").close(); notice(text, true); };
   const upload = async () => { mark(true); (await pushNow()) ? done("이 브라우저의 자료를 계정에 저장했어요.") : done("로그인했어요. 자료는 잠시 뒤에 다시 저장할게요."); };
   if (!hasWork(saved)) return hasWork(state) ? upload() : done("로그인했어요.");
-  if (!hasWork(state) || JSON.stringify({ ...EMPTY, ...saved }) === JSON.stringify(state)) { useData(saved); return done("저장해 둔 자료를 불러왔어요."); }
+  if (!hasWork(state) || JSON.stringify(upgrade(saved)) === JSON.stringify(state)) { useData(saved); return done("저장해 둔 자료를 불러왔어요."); }
   dialogBody(h("h2", {}, "어느 자료를 쓸까요?"), h("p", { class: "fine" }, "계정과 이 브라우저에 자료가 따로 있어요. 고르지 않은 쪽은 지워져요."),
     h("button", { class: "btn", type: "button", onclick: () => { useData(saved); done("계정에 저장해 둔 자료를 불러왔어요."); } }, `계정 자료 쓰기 (자료 ${(saved.items || []).length}개)`),
     h("button", { class: "btn line", type: "button", onclick: upload }, `이 브라우저 자료 쓰기 (자료 ${state.items.length}개)`));

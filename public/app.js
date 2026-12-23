@@ -1,22 +1,30 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const KEY = "fitnote-v1";
-const EMPTY = { name: "", headline: "", items: [], company: "", posting: "", letter: "", order: "input", match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, design: "", apps: [] };
+const EMPTY = { name: "", items: [], company: "", posting: "", letter: "", match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, design: "", apps: [] };
 const TABS = ["home", "file", "match", "interview", "status"];
 const STATE = { met: "충족", partial: "일부 충족", unmet: "미충족", missing: "미확인", todo: "준비 필요" };
-const APPLY = ["관심", "준비 중", "지원 완료", "서류 심사", "면접", "결과 대기", "합격", "불합격", "지원 취소"];
+const APPLY = ["서류 작성중", "제출 완료", "면접 준비", "합격", "불합격"];
+const OLD_APPLY = { "관심": "서류 작성중", "준비 중": "서류 작성중", "지원 완료": "제출 완료", "서류 심사": "제출 완료", "결과 대기": "제출 완료", "면접": "면접 준비" }; // 예전에 저장한 상태를 옮긴다
+const CLOSED = ["합격", "불합격", "지원 취소"];
 
 let state = load();
 let drafts = {};      // 아직 적용하지 않은 다듬기 제안
-let selected = "";    // 고른 포트폴리오 카드
+let selected = "";    // 고른 카드
 let editing = "";     // 고치는 중인 자료
+let kind = "전체";     // 화면에 보여줄 종류. 매칭과 면접은 항상 전체 자료를 쓴다
 let busy = "";        // 지금 기다리는 AI 작업
 let failed = "";      // 실패해서 다시 시도하거나 예시를 권할 작업
 let recorder = null;  // 음성 인식
 let clock = { start: 0, total: 0, timer: null, spoken: false };
 
+function upgrade(saved) {
+  const next = { ...structuredClone(EMPTY), ...saved };
+  next.apps = (next.apps || []).map((a) => ({ ...a, status: OLD_APPLY[a.status] || a.status }));
+  return next;
+}
 function load() {
-  try { return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return { ...EMPTY }; }
+  try { return upgrade(JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { return { ...EMPTY }; }
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* 저장이 막힌 브라우저에서도 화면은 동작한다 */ }
@@ -60,7 +68,7 @@ const forAI = () => state.items.map(({ id, type, title, detail }) => ({ id, type
 const go = (tab) => { location.hash = tab; };
 // 자료나 공고가 바뀌면 예전 결과는 맞지 않으므로 지운다.
 function forgetResults() {
-  Object.assign(state, { match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, order: "input" });
+  Object.assign(state, { match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0 });
 }
 const sameSample = () => state.posting === SAMPLE.posting && state.items.length > 0 && state.items.every((i) => SAMPLE.items.some((s) => s.id === i.id));
 function sampleOffer(task) {
@@ -78,22 +86,15 @@ function power(on) { $("scene").dataset.on = on; $("power").setAttribute("aria-c
 $("power").addEventListener("click", () => power($("power").getAttribute("aria-checked") !== "true"));
 setTimeout(() => power(true), matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700);
 
-/* 1. 내 포트폴리오 */
+/* 1. 나의 경험 */
 const usedCount = (id) => state.match ? state.match.requirements.filter((r) => r.evidenceId === id).length : 0;
-function fitOrder() {
-  if (state.order !== "fit" || !state.match) return state.items;
-  const score = (id) => state.match.requirements.reduce((s, r) => s + (r.evidenceId === id ? (r.status === "met" ? 2 : 1) : 0), 0);
-  return [...state.items].sort((a, b) => score(b.id) - score(a.id));
-}
 function renderCards() {
-  $("paper-name").textContent = state.name ? `${state.name}의 포트폴리오` : "포트폴리오";
-  $("paper-headline").textContent = state.headline || (state.items.length ? "카드를 누르면 다듬거나 고칠 수 있어요" : "");
-  $("order").value = state.order;
-  $("order").disabled = !state.match;
-  $("order").title = state.match ? "" : "자소서 매칭을 먼저 하면 고를 수 있어요";
+  $("paper-name").textContent = state.name ? `${state.name}의 경험` : "나의 경험";
+  $("kind").value = kind;
+  $("clear-all").disabled = !state.items.length;
   $("item-submit").textContent = editing ? "고친 내용 저장" : "자료 추가";
   $("item-cancel").hidden = !editing;
-  const cards = fitOrder().map((item) => {
+  const cards = state.items.filter((i) => kind === "전체" || i.type === kind).map((item) => {
     const p = item.polished, d = drafts[item.id], on = selected === item.id, used = usedCount(item.id);
     return h("article", { class: on ? "card on" : "card" },
       h("button", { class: "card-main", type: "button", "aria-expanded": on ? "true" : "false", onclick: () => { selected = on ? "" : item.id; renderCards(); } },
@@ -113,7 +114,7 @@ function renderCards() {
           h("button", { class: "btn small", type: "button", onclick: () => { item.polished = d; delete drafts[item.id]; save(); renderCards(); } }, "이대로 쓰기"),
           h("button", { class: "btn small line", type: "button", onclick: () => { delete drafts[item.id]; renderCards(); } }, "안 쓰기"))));
   });
-  $("cards").replaceChildren(...(cards.length ? cards : [h("p", { class: "empty" }, "아직 자료가 없어요. 위에서 하나만 적어 보세요.")]));
+  $("cards").replaceChildren(...(cards.length ? cards : [h("p", { class: "empty" }, state.items.length ? "이 종류로 적은 자료가 아직 없어요" : "아직 자료가 없어요. 위에서 하나만 적어 보세요.")]));
   $("to-design").hidden = !state.items.length;
   renderPapers();
 }
@@ -152,12 +153,22 @@ $("item-form").addEventListener("submit", (event) => {
     selected = "i" + Date.now().toString(36);
     state.items.push({ id: selected, type, title, detail });
   }
-  editing = ""; forgetResults(); save(); render();
+  editing = ""; if (kind !== type) kind = "전체";
+  forgetResults(); save(); render();
   fillForm(type, "", "");
   notice(target ? "고친 내용을 저장했어요." : "자료를 추가했어요.", true);
 });
-$("order").addEventListener("change", (e) => { state.order = e.target.value; save(); renderCards(); });
+$("kind").addEventListener("change", (e) => { kind = e.target.value; renderCards(); });
+$("clear-all").addEventListener("click", () => {
+  const synced = $("account").textContent === "내 계정" ? " 계정에 저장된 자료도 지워져요." : "";
+  if (!confirm(`자료 ${state.items.length}개를 모두 삭제할까요?${synced} 되돌릴 수 없어요.`)) return;
+  state.items = []; state.design = ""; drafts = {}; selected = ""; editing = ""; kind = "전체";
+  fillForm("경험", "", ""); forgetResults(); save(); render();
+  notice("자료를 모두 삭제했어요.", true);
+});
 $("print").addEventListener("click", () => window.print());
+$("print-design").addEventListener("click", () => { document.body.classList.add("print-design"); window.print(); });
+window.addEventListener("afterprint", () => document.body.classList.remove("print-design"));
 $("to-design").addEventListener("click", () => $("designs").scrollIntoView());
 
 /* 2. 자소서 매칭 */
@@ -196,7 +207,7 @@ function markLetter(letter, claims) {
 }
 function letterBox() {
   if (state.letter.trim().length < 50) return "";
-  if (busy === "letter") return h("section", { class: "box wait" }, h("h2", {}, "자소서를 읽고 있어요"), h("p", {}, "포트폴리오에 근거가 있는지 하나씩 확인해요"));
+  if (busy === "letter") return h("section", { class: "box wait" }, h("h2", {}, "자소서를 읽고 있어요"), h("p", {}, "나의 경험에 근거가 있는지 하나씩 확인해요"));
   const l = state.letterResult;
   if (!l) return h("section", { class: "box" }, h("h2", {}, "자소서는 아직 못 봤어요"), h("p", {}, "공고 비교는 끝났어요. 자소서만 다시 확인할 수 있어요."), h("div", { class: "controls gap" }, h("button", { class: "btn small", type: "button", disabled: !!busy, onclick: checkLetter }, "자소서 확인하기")));
   return h("section", { class: "box" },
@@ -213,7 +224,7 @@ function renderMatch() {
   const m = state.match, box = $("match-result");
   if (busy === "match") return box.replaceChildren(h("section", { class: "box wait" }, h("h2", {}, "공고를 읽고 있어요"), h("p", {}, "요구 사항마다 내 자료에서 근거를 찾아요")));
   if (!m) return box.replaceChildren(h("section", { class: "box wait" },
-    h("h2", {}, "맞춰 본 결과가 여기에 나와요"), h("p", {}, state.items.length ? `포트폴리오에 적은 자료 ${state.items.length}개를 근거로 써요.` : "포트폴리오에 자료를 먼저 하나 이상 적어 주세요."),
+    h("h2", {}, "맞춰 본 결과가 여기에 나와요"), h("p", {}, state.items.length ? `나의 경험에 적은 자료 ${state.items.length}개를 근거로 써요.` : "나의 경험에 자료를 먼저 하나 이상 적어 주세요."),
     failed === "match" && sameSample() ? h("div", { class: "controls" }, sampleOffer("match")) : ""));
   const count = (s) => m.requirements.filter((r) => r.status === s).length;
   const none = m.requirements.filter((r) => r.status === "missing" && r.answer === "none").length;
@@ -230,7 +241,7 @@ function renderMatch() {
       h("ul", { class: "notes" }, m.prepare.map((p) => h("li", {}, h("b", {}, p.what), h("p", {}, p.why), p.done && h("p", {}, h("b", { class: "tiny" }, "끝난 기준 "), p.done))))) : "",
     h("div", { class: "controls" },
       h("button", { class: "btn", type: "button", disabled: !!busy, onclick: makeQuestions }, "이 결과로 모의 면접 보기"),
-      h("button", { class: "btn line", type: "button", onclick: () => { addApp(state.company || "이름 없는 회사", "", "준비 중"); } }, "지원 목록에 담기")));
+      h("button", { class: "btn line", type: "button", onclick: () => { addApp(state.company || "이름 없는 회사", "", APPLY[0]); } }, "지원 목록에 담기")));
 }
 async function checkLetter() {
   const result = await ask("letter", { items: forAI(), posting: state.posting, letter: state.letter });
@@ -321,7 +332,7 @@ function renderReview(q) {
     h("p", { class: "said" }, markLetter(q.answer, r.quote ? [{ quote: r.quote }] : [])),
     h("p", { class: "pen note" }, r.weak),
     h("dl", {},
-      r.useItem && h("div", {}, h("dt", {}, "포트폴리오에 있는데 빠졌어요"), h("dd", {}, h("mark", {}, r.useItem))),
+      r.useItem && h("div", {}, h("dt", {}, "나의 경험에 있는데 빠졌어요"), h("dd", {}, h("mark", {}, r.useItem))),
       r.good && h("div", {}, h("dt", {}, "좋았던 점"), h("dd", {}, r.good)),
       h("div", {}, h("dt", {}, "답변 기록"), h("dd", {}, q.spoken && q.time > 2 ? `${mmss(q.time)} 동안 ${chars}자, 1분에 ${Math.round(chars / q.time * 60)}자 속도` : `${chars}자`)))),
   h("section", { class: "follow" }, h("span", {}, "면접관이 다시 물어요"), h("strong", {}, r.followup),
@@ -333,7 +344,7 @@ function renderInterview() {
   const box = $("stage"), q = state.questions[state.current];
   if (!q || busy === "questions") {
     return box.replaceChildren(h("div", { class: "stage" }, h("section", { class: "flash" },
-      h("h1", {}, busy === "questions" ? "면접관이 내 포트폴리오를 읽고 있어요" : "내 포트폴리오를 읽은 면접관이 물어봐요"),
+      h("h1", {}, busy === "questions" ? "면접관이 나의 경험을 읽고 있어요" : "나의 경험을 읽은 면접관이 물어봐요"),
       h("p", {}, "누구에게나 하는 질문 말고, 내가 적은 경험과 부족한 부분을 물어요."),
       h("button", { class: "btn", type: "button", disabled: !!busy, onclick: makeQuestions }, busy === "questions" ? "질문을 만드는 중" : "면접 질문 5개 만들기"),
       failed === "questions" && sameSample() ? sampleOffer("questions") : "")));
@@ -372,13 +383,13 @@ function addApp(company, due, status, interview = "") {
   save(); renderStatus(); notice("지원 목록에 담았어요.", true);
 }
 const daysTo = (date) => Math.round((new Date(date + "T00:00") - new Date(new Date().toDateString())) / 864e5);
-function dday(name, date) {
-  if (!date) return null;
+function dday(name, date, closed) {
+  if (!date) return h("span", { class: "dday past" }, `${name} 날짜 없음`);
   const days = daysTo(date);
-  return h("span", { class: "dday" + (days < 0 ? " past" : days <= 3 ? " near" : "") }, `${name} ${days > 0 ? `D-${days}` : days === 0 ? "D-Day" : `D+${-days}`}`);
+  return h("span", { class: "dday" + (days < 0 ? " past" : days <= 3 && !closed ? " near" : "") }, `${name} ${days > 0 ? `D-${days}` : days === 0 ? "D-Day" : "지남"}`);
 }
-// 남은 날짜 중 가장 가까운 것부터, 지난 날짜와 날짜 없는 회사는 뒤로 보낸다.
-const nextDay = (a) => Math.min(...[a.due, a.interview].filter(Boolean).map(daysTo).filter((d) => d >= 0), 9999);
+// 남은 날짜가 가까운 회사부터. 날짜가 지났거나 없는 회사, 결과가 나온 회사는 뒤로 보낸다.
+const nextDay = (a) => (CLOSED.includes(a.status) ? 10000 : 0) + Math.min(...[a.due, a.interview].filter(Boolean).map(daysTo).filter((d) => d >= 0), 9999);
 function dateField(a, key, name) {
   return h("label", { class: "date" }, name, h("input", { type: "date", value: a[key] || null, "aria-label": `${a.company} ${name}`, onchange: (e) => { a[key] = e.target.value; save(); renderStatus(); } }));
 }
@@ -386,7 +397,7 @@ function renderStatus() {
   const polished = state.items.filter((i) => i.polished).length, answered = state.questions.filter((q) => q.review).length;
   const unknown = state.match ? state.match.requirements.filter((r) => r.status === "missing" && !r.answer).length : 0;
   const rows = [
-    ["file", "포트폴리오", state.items.length ? `자료 ${state.items.length}개, 다듬은 자료 ${polished}개` : "아직 적은 자료가 없어요", !state.items.length ? "시작 전" : polished ? "진행 중" : "다듬기 전"],
+    ["file", "나의 경험", state.items.length ? `자료 ${state.items.length}개, 다듬은 자료 ${polished}개` : "아직 적은 자료가 없어요", !state.items.length ? "시작 전" : polished ? "진행 중" : "다듬기 전"],
     ["match", "공고 비교", state.match ? (unknown ? `확인할 항목이 ${unknown}개 남았어요` : "모든 항목을 확인했어요") : "공고를 붙여넣으면 시작해요", state.match ? (unknown ? "보완 필요" : "확인 완료") : "시작 전"],
     ["match", "자소서", state.letterResult ? (state.letterResult.claims.length ? `근거가 약한 곳이 ${state.letterResult.claims.length}곳 있어요` : "근거 없는 말은 찾지 못했어요") : "자소서를 붙여넣으면 확인해요", state.letterResult ? (state.letterResult.claims.length ? "보완 필요" : "확인 완료") : "시작 전"],
     ["interview", "모의 면접", state.questions.length ? `질문 ${state.questions.length}개 중 ${answered}개에 답했어요` : "질문을 만들면 시작해요", !state.questions.length ? "시작 전" : answered === state.questions.length ? "확인 완료" : "진행 중"],
@@ -394,9 +405,9 @@ function renderStatus() {
   $("ready").replaceChildren(...rows.map(([tab, name, detail, label]) => h("a", { class: "ready " + (label === "확인 완료" ? "ok" : label === "시작 전" ? "" : "go"), href: "#" + tab }, h("small", {}, label), h("b", {}, name), h("span", {}, detail))));
   const apps = [...state.apps].sort((a, b) => nextDay(a) - nextDay(b));
   $("apps").replaceChildren(...(apps.length ? apps.map((a) => h("li", {},
-    h("div", {}, h("b", {}, a.company), h("span", { class: "ddays" }, a.due || a.interview ? [dday("서류", a.due), dday("면접", a.interview)] : h("small", {}, "날짜를 적으면 D-Day가 보여요"))),
+    h("div", {}, h("b", {}, a.company), h("span", { class: "ddays" }, dday("서류", a.due, CLOSED.includes(a.status)), dday("면접", a.interview, CLOSED.includes(a.status)))),
     dateField(a, "due", "서류 마감일"), dateField(a, "interview", "면접일"),
-    h("select", { "aria-label": `${a.company} 지원 상태`, onchange: (e) => { a.status = e.target.value; save(); } }, APPLY.map((s) => h("option", { selected: s === a.status }, s))),
+    h("select", { "aria-label": `${a.company} 지원 상태`, onchange: (e) => { a.status = e.target.value; save(); renderStatus(); } }, (APPLY.includes(a.status) ? APPLY : [a.status, ...APPLY]).map((s) => h("option", { selected: s === a.status }, s))),
     h("button", { class: "text-btn danger", type: "button", onclick: () => { state.apps = state.apps.filter((x) => x !== a); save(); renderStatus(); } }, "삭제")))
     : [h("li", { class: "empty" }, "아직 담은 회사가 없어요. 위에 적거나 자소서 매칭 결과에서 담아 보세요.")]));
 }
@@ -404,7 +415,7 @@ $("app-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const company = $("app-company").value.trim();
   if (!company) { notice("회사 이름을 적어 주세요."); return $("app-company").focus(); }
-  addApp(company, $("app-due").value, "관심", $("app-interview").value);
+  addApp(company, $("app-due").value, APPLY[0], $("app-interview").value);
   $("app-company").value = $("app-due").value = $("app-interview").value = "";
 });
 
@@ -420,20 +431,20 @@ function route() {
   story.on(tab === "home");
 }
 document.querySelector(".logo").addEventListener("click", () => { if (!$("view-home").hidden) story.go(0); });
-const FIELDS = ["name", "headline", "company", "posting", "letter"];
+const FIELDS = ["name", "company", "posting", "letter"];
 function fillInputs() { for (const id of FIELDS) $(id).value = state[id]; }
 for (const id of FIELDS) $(id).addEventListener("input", (e) => {
   state[id] = e.target.value;
   if (id === "posting" && state.match) { forgetResults(); render(); }
   if (id === "letter" && state.match) { state.letterResult = null; state.letterSample = false; renderMatch(); }
   save();
-  if (id === "name" || id === "headline") renderCards();
+  if (id === "name") renderCards();
 });
 document.querySelectorAll("[data-sample]").forEach((button) => button.addEventListener("click", () => {
   const mine = state.items.length > 0 && !state.items.every((i) => SAMPLE.items.some((s) => s.id === i.id));
   if (mine && !confirm("지금 적은 자료를 지우고 예시로 바꿀까요?")) return;
-  stopAnswer(); drafts = {}; failed = ""; editing = ""; selected = SAMPLE.items[0].id;
-  state = { ...structuredClone(EMPTY), apps: state.apps, ...structuredClone({ name: SAMPLE.name, headline: SAMPLE.headline, items: SAMPLE.items, company: SAMPLE.company, posting: SAMPLE.posting, letter: SAMPLE.letter }) };
+  stopAnswer(); drafts = {}; failed = ""; editing = ""; selected = SAMPLE.items[0].id; kind = "전체";
+  state = { ...structuredClone(EMPTY), apps: state.apps, ...structuredClone({ name: SAMPLE.name, items: SAMPLE.items, company: SAMPLE.company, posting: SAMPLE.posting, letter: SAMPLE.letter }) };
   save(); fillInputs(); render();
   notice("가상 인물의 자료로 채웠어요.", true);
   if (button.dataset.go || !["#file", "#match"].includes(location.hash)) go("file");

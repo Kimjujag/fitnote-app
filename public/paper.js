@@ -1,5 +1,5 @@
 "use strict";
-/* 포트폴리오 디자인 3개: 같은 자료를 세 가지 모양으로 보여주고, 고른 것을 PDF로 저장한다. */
+/* 디자인 3개: 같은 자료를 세 가지 모양으로 보여주고, 고른 것을 PDF로 저장한다. */
 const DESIGNS = [
   ["number", "숫자 강조형", "결과 숫자가 가장 먼저 보여요"],
   ["project", "프로젝트형", "프로젝트를 크게, 나머지는 작게 보여요"],
@@ -25,7 +25,7 @@ function paperBody(item) {
   return p ? [h("p", {}, [p.summary, p.action].filter(Boolean).join(" ")), p.result && h("p", { class: "p-result" }, p.result)] : item.detail && h("p", {}, item.detail);
 }
 function paper(kind, items) {
-  const head = h("header", {}, h("h3", {}, state.name || "이름"), state.headline && h("p", {}, state.headline));
+  const head = h("header", {}, h("h3", {}, state.name || "이름"));
   const entry = (i) => h("article", { class: i.type === "프로젝트" ? "big" : null }, h("small", {}, i.type), h("h4", {}, i.title), paperBody(i));
   let body;
   if (kind === "number") body = items.map((i) => h("article", {}, h("strong", { class: lastNumber(i) ? null : "none" }, lastNumber(i) || i.type), h("div", {}, lastNumber(i) && h("small", {}, i.type), h("h4", {}, i.title), paperBody(i))));
@@ -34,7 +34,7 @@ function paper(kind, items) {
   return h("div", { class: "paper-box" }, h("div", { class: `paper p-${kind}` }, head, h("div", { class: "p-body" }, body)));
 }
 function renderPapers() {
-  const items = fitOrder();
+  const items = state.items;
   $("designs").hidden = !items.length;
   if (!items.length) return;
   const [best, why] = recommend(items), chosen = state.design || best;

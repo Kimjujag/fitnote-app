@@ -1,7 +1,7 @@
 /* 첫 화면: 한 번 굴리면 한 장씩 */
 const story = (() => {
   const root = document.getElementById("story"), scene = document.getElementById("scene");
-  const says = [...scene.querySelectorAll(".say")], names = ["처음", "내 포트폴리오", "자소서 매칭", "AI 모의 면접", "시작하기"];
+  const says = [...scene.querySelectorAll(".say")], names = ["처음", "나의 경험", "자소서 매칭", "AI 모의 면접", "시작하기"];
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const snaps = says.map((_, i) => { const s = document.createElement("div"); s.className = "snap"; s.style.top = `calc(var(--page)*${i})`; root.querySelector(".snaps").append(s); return s; });
   const dots = names.map((name, i) => { const li = document.createElement("li"), b = document.createElement("button"); b.type = "button"; b.title = name; b.setAttribute("aria-label", name); b.onclick = () => go(i); li.append(b); scene.querySelector(".dots").append(li); return b; });
