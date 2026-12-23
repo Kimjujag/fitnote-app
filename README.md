@@ -1,8 +1,10 @@
-# 핏노트
+# 스펙온 (SpecOn)
+
+내 스펙을 켜고(On) 기업에 맞춘다는 뜻이에요.
 
 내 경험을 정리하고, 채용공고와 맞춰 보고, 그 내용으로 면접을 연습하는 웹사이트예요.
 
-- 배포 주소: https://fitnote-app-topaz.vercel.app
+- 배포 주소: https://specon.vercel.app
 - 만든 사람: 2026 연성대 AI 해커톤 4팀
 - 만드는 데 쓴 AI: Claude
 
