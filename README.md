@@ -14,14 +14,16 @@
 |---|---|
 | `public/` | 화면 |
 | `api/ai.js` | 서버 함수. Groq AI를 부르고 결과를 검사 |
+| `api/account.js` | 서버 함수. 회원가입, 로그인, 자료 저장(Supabase) |
+| `docs/login.sql` | 로그인 자료를 담는 표와 접근 규칙 |
 | `docs/spec.md` | 기능과 완료 기준 |
 | `server.js` | 내 컴퓨터에서 확인할 때 쓰는 서버 |
 
 ## 내 컴퓨터에서 실행
 
-1. `.env.local` 파일을 만들고 `env-example.txt`의 두 줄을 넣어요.
+1. `.env.local` 파일을 만들고 `env-example.txt`의 내용을 넣어요. 로그인 줄이 없으면 로그인 버튼만 숨겨져요.
 2. `node server.js`를 실행하고 http://localhost:3001 을 열어요.
 
 ## 배포
 
-Vercel에서 저장소를 가져오고 환경변수 `GROQ_API_KEY`, `GROQ_MODEL`을 등록해요.
+Vercel에서 저장소를 가져오고 환경변수 `GROQ_API_KEY`, `GROQ_MODEL`을 등록해요. 로그인까지 쓰려면 Supabase에서 `docs/login.sql`을 실행하고 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`도 등록해요.

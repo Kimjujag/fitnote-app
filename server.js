@@ -12,9 +12,9 @@ try {
   console.log(".env.local 파일이 없어요. AI 기능은 동작하지 않아요.");
 }
 
-const ai = require("./api/ai.js");
+const API = { "/api/ai": require("./api/ai.js"), "/api/account": require("./api/account.js") };
 const PUBLIC = path.join(__dirname, "public");
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png" };
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
@@ -23,10 +23,10 @@ http.createServer((req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.end(JSON.stringify(data));
   };
-  if (url.pathname === "/api/ai") {
+  if (API[url.pathname]) {
     const chunks = [];
     req.on("data", (c) => chunks.push(c));
-    req.on("end", () => { req.body = Buffer.concat(chunks).toString("utf8"); ai(req, res); });
+    req.on("end", () => { req.body = Buffer.concat(chunks).toString("utf8"); API[url.pathname](req, res); });
     return;
   }
   const file = path.join(PUBLIC, url.pathname === "/" ? "index.html" : path.normalize(url.pathname));
