@@ -53,7 +53,7 @@ function peerAdvice(r, me) {
 function peerResult(p) {
   const r = p.result;
   if (!r) return null;
-  if (r.need) return h("div", { class: "peer-result" }, h("h3", {}, `${p.job} 직무는 지금 ${r.n}명이 참여했어요`), h("p", {}, `${r.need}명이 모이면 실제 위치를 보여드려요. 그 전에는 순위를 지어내지 않아요.`), h("div", { class: "peer-bar wait" }, h("i", { style: `width:${r.n * 100 / r.need}%` })));
+  if (r.need) return h("div", { class: "peer-result" }, h("h3", {}, `${p.job} 직무는 지금 ${r.n}명이 참여했어요`), h("p", {}, `${r.need}명이 모이면 실제 위치를 볼 수 있어요. 그 전에는 예시로 미리 볼 수 있어요.`), h("div", { class: "peer-bar soon" }, h("i", { style: `width:${r.n * 100 / r.need}%` })));
   const at = Math.max(4, Math.min(96, 100 - r.top));
   const row = (name, value, note, width, good) => h("li", {}, h("b", {}, name), h("span", {}, value), h("div", { class: "peer-bar" }, h("i", { class: good ? null : "low", style: `width:${width}%` })), h("em", { class: good ? null : "low" }, note));
   return h("div", { class: "peer-result" },
