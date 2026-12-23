@@ -85,12 +85,12 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
     if (action === "load") {
-      const rows = await withLogin(() => supabase("/rest/v1/saves?select=data&limit=1", { method: "GET", token }));
+      const rows = await withLogin(() => supabase("/rest/v1/specon_saves?select=data&limit=1", { method: "GET", token }));
       return res.status(200).json({ data: rows && rows[0] ? rows[0].data : null });
     }
     if (action === "save") {
       if (!data || typeof data !== "object" || Array.isArray(data) || JSON.stringify(data).length > MAX) throw fail(400, "저장할 자료를 확인해 주세요.");
-      await withLogin(() => supabase("/rest/v1/saves?on_conflict=user_id", { token, headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: claims(token).sub, data, updated_at: new Date().toISOString() } }));
+      await withLogin(() => supabase("/rest/v1/specon_saves?on_conflict=user_id", { token, headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: { user_id: claims(token).sub, data, updated_at: new Date().toISOString() } }));
       return res.status(200).json({ ok: true });
     }
     throw fail(400, "잘못된 요청이에요.");

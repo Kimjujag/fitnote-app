@@ -64,12 +64,12 @@ function readBullets(posting) {
 
 // 작업마다 "무엇을 시킬지(prompt)"와 "결과를 어떻게 검사할지(check)"를 정한다.
 const TASKS = {
-  // 1. 경험 하나를 포트폴리오 문장으로 다듬기
+  // 1. 경험 하나를 짧은 문장으로 다듬기
   polish(body) {
     const [item] = readItems([body.item]);
     if (!item) throw new InputError("다듬을 자료의 제목을 적어 주세요.");
     return {
-      prompt: `아래 자료 하나를 포트폴리오에 넣을 문장으로 정리해.
+      prompt: `아래 자료 하나를 취업 준비에 쓸 문장으로 정리해.
 ${itemLines([item])}
 
 출력 형식:
@@ -90,7 +90,7 @@ ${itemLines([item])}
   match(body) {
     const items = readItems(body.items);
     const posting = text(body.posting, 3000);
-    if (!items.length) throw new InputError("포트폴리오에 자료를 먼저 하나 이상 넣어 주세요.");
+    if (!items.length) throw new InputError("나의 경험에 자료를 먼저 하나 이상 적어 주세요.");
     if (posting.length < 30) throw new InputError("채용공고 내용을 30자 이상 붙여넣어 주세요.");
     const bullets = readBullets(posting);
     const job = bullets.length
@@ -158,7 +158,7 @@ prepare는 부족한 것 위주로 최대 3개.`,
     const items = readItems(body.items);
     const posting = text(body.posting, 1500);
     const letter = text(body.letter, 2000);
-    if (!items.length) throw new InputError("포트폴리오에 자료를 먼저 하나 이상 넣어 주세요.");
+    if (!items.length) throw new InputError("나의 경험에 자료를 먼저 하나 이상 적어 주세요.");
     if (letter.length < 50) throw new InputError("자소서를 50자 이상 붙여넣어 주세요.");
     return {
       prompt: `자소서를 지원자 자료와 대조해. 자소서를 대신 써 주거나 고친 문장을 제안하지 마.
@@ -208,7 +208,7 @@ ${posting || "없음"}
     const posting = text(body.posting, 3000);
     const letter = text(body.letter, 1000);
     const gaps = list(body.gaps, 5).map((g) => text(g, 100)).filter(Boolean);
-    if (!items.length) throw new InputError("포트폴리오에 자료를 먼저 하나 이상 넣어 주세요.");
+    if (!items.length) throw new InputError("나의 경험에 자료를 먼저 하나 이상 적어 주세요.");
     return {
       prompt: `신입 면접 질문 5개를 만들어. 누구에게나 묻는 질문 말고 이 지원자에게만 물을 수 있는 질문으로 만든다.
 
