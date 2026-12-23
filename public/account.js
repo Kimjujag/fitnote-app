@@ -73,10 +73,8 @@ async function afterLogin() {
   const done = (text) => { $("login").close(); notice(text, true); };
   const upload = async () => { mark(true); (await pushNow()) ? done("이 브라우저의 자료를 계정에 저장했어요.") : done("로그인했어요. 자료는 잠시 뒤에 다시 저장할게요."); };
   if (!hasWork(saved)) return hasWork(state) ? upload() : done("로그인했어요.");
-  if (!hasWork(state) || JSON.stringify(upgrade(saved)) === JSON.stringify(state)) { useData(saved); return done("저장해 둔 자료를 불러왔어요."); }
-  dialogBody(h("h2", {}, "어느 자료를 쓸까요?"), h("p", { class: "fine" }, "계정과 이 브라우저에 자료가 따로 있어요. 고르지 않은 쪽은 지워져요."),
-    h("button", { class: "btn", type: "button", onclick: () => { useData(saved); done("계정에 저장해 둔 자료를 불러왔어요."); } }, `계정 자료 쓰기 (자료 ${(saved.items || []).length}개)`),
-    h("button", { class: "btn line", type: "button", onclick: upload }, `이 브라우저 자료 쓰기 (자료 ${state.items.length}개)`));
+  // 계정에 자료가 있으면 묻지 않고 계정 자료를 쓴다.
+  useData(saved); done("계정에 저장해 둔 자료를 불러왔어요.");
 }
 function accountPage(message) {
   dialogBody(h("h2", {}, "내 계정"), h("p", {}, account.email), h("p", { class: "fine" }, "적는 내용이 계정에 자동으로 저장돼요. 로그아웃하면 이 브라우저에 있는 자료는 지워져요."), message && line(message, true),
