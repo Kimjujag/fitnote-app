@@ -176,7 +176,7 @@ ${posting || "없음"}
 </공고>
 
 찾을 것:
-- claims: 자료에 근거가 없는 주장, 또는 자료에 숫자나 사실이 있는데 두루뭉술하게 쓴 부분. 최대 3개
+- claims: 자료에 근거가 없는 주장, 또는 자료에 숫자나 사실이 있는데 두루뭉술하게 쓴 부분. "~하겠습니다" 같은 앞으로의 다짐은 근거가 필요 없으니 고르지 않는다. 최대 3개
 - missing: 공고와 잘 맞는데 자소서에 안 나온 자료. 최대 3개
 
 출력 형식:
@@ -186,7 +186,7 @@ ${posting || "없음"}
         // 자소서에 실제로 없는 구절, 실제로 없는 자료는 버린다.
         const claims = list(r.claims, 3)
           .map((c) => ({ quote: text(c && c.quote, 150), why: text(c && c.why, 200) }))
-          .filter((c) => c.quote && c.why && letter.includes(c.quote));
+          .filter((c) => c.quote && c.why && letter.includes(c.quote) && !/겠습니다[.\s]*$|싶습니다[.\s]*$/.test(c.quote));
         const seen = new Set();
         // 제목의 낱말이 자소서에 대부분 나오면 이미 쓴 경험으로 본다.
         const written = (id) => {
