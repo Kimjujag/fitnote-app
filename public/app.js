@@ -1,7 +1,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
 const KEY = "fitnote-v1";
-const EMPTY = { name: "", items: [], company: "", posting: "", letter: "", match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, design: "", apps: [] };
+const EMPTY = { name: "", items: [], company: "", posting: "", letter: "", match: null, matchSample: false, letterResult: null, letterSample: false, questions: [], questionsSample: false, current: 0, design: "", peer: null, apps: [] };
 const TABS = ["home", "file", "match", "interview", "status"];
 const STATE = { met: "충족", partial: "일부 충족", unmet: "미충족", missing: "미확인", todo: "준비 필요" };
 const APPLY = ["서류 작성중", "제출 완료", "면접 준비", "합격", "불합격"];
@@ -375,7 +375,7 @@ function renderInterview() {
       h("button", { class: "text-btn", type: "button", disabled: !!busy, onclick: makeQuestions }, "질문 새로 만들기"))));
 }
 
-/* 4. 준비 현황: 합격 확률이나 점수는 보여주지 않는다. 한 일과 할 일만 보여준다. */
+/* 4. 준비 현황: 합격 확률은 보여주지 않는다. 한 일과 할 일을 보여준다. */
 function addApp(company, due, status, interview = "") {
   if (state.apps.some((a) => a.company === company)) return notice(`${company}은(는) 이미 지원 목록에 있어요.`, true);
   if (state.apps.length >= 20) return notice("지원 목록은 20개까지 담을 수 있어요.");
@@ -394,6 +394,7 @@ function dateField(a, key, name) {
   return h("label", { class: "date" }, name, h("input", { type: "date", value: a[key] || null, "aria-label": `${a.company} ${name}`, onchange: (e) => { a[key] = e.target.value; save(); renderStatus(); } }));
 }
 function renderStatus() {
+  renderPeer();
   const polished = state.items.filter((i) => i.polished).length, answered = state.questions.filter((q) => q.review).length;
   const unknown = state.match ? state.match.requirements.filter((r) => r.status === "missing" && !r.answer).length : 0;
   const rows = [
@@ -444,7 +445,7 @@ document.querySelectorAll("[data-sample]").forEach((button) => button.addEventLi
   const mine = state.items.length > 0 && !state.items.every((i) => SAMPLE.items.some((s) => s.id === i.id));
   if (mine && !confirm("지금 적은 자료를 지우고 예시로 바꿀까요?")) return;
   stopAnswer(); drafts = {}; failed = ""; editing = ""; selected = SAMPLE.items[0].id; kind = "전체";
-  state = { ...structuredClone(EMPTY), apps: state.apps, ...structuredClone({ name: SAMPLE.name, items: SAMPLE.items, company: SAMPLE.company, posting: SAMPLE.posting, letter: SAMPLE.letter }) };
+  state = { ...structuredClone(EMPTY), apps: state.apps, peer: state.peer, ...structuredClone({ name: SAMPLE.name, items: SAMPLE.items, company: SAMPLE.company, posting: SAMPLE.posting, letter: SAMPLE.letter }) };
   save(); fillInputs(); render();
   notice("가상 인물의 자료로 채웠어요.", true);
   if (button.dataset.go || !["#file", "#match"].includes(location.hash)) go("file");

@@ -92,6 +92,7 @@ $("login-close").addEventListener("click", () => $("login").close());
     const result = await callAccount("status");
     if (!result.ready) return;
     account.email = result.email || ""; $("account").hidden = false; showAccount();
+    if (!$("view-status").hidden) renderPeer();
     if (!account.email) return;
     if (isDirty()) return void pushNow();
     const { data } = await callAccount("load");
