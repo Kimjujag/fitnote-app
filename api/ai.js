@@ -74,24 +74,32 @@ const light = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v 
 const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
 function readableColors(raw, palette) {
-  let bg = hex(raw && raw.bg) || "#ffffff", ink = hex(raw && raw.ink) || "#191f28", accent = hex(raw && raw.accent) || "#1b64da";
-  if (palette.length) { // 레퍼런스가 있으면 강조색은 반드시 거기서 뽑은 색을 쓴다
-    const near = [...palette].sort((a, b) => far(accent, a) - far(accent, b))[0];
-    if (far(accent, near) > 40) accent = near;
+  let bg = hex(raw && raw.bg) || "#ffffff", ink = hex(raw && raw.ink) || "#191f28", accent = hex(raw && raw.accent) || "#1b64da", panel = hex(raw && raw.panel) || accent;
+  if (palette.length) { // 레퍼런스가 있으면 강조색과 넓은 면의 색은 반드시 거기서 뽑은 색을 쓴다
+    const snap = (c) => { const near = [...palette].sort((a, b) => far(c, a) - far(c, b))[0]; return far(c, near) > 40 ? near : c; };
+    accent = snap(accent); panel = snap(panel);
   }
   if (Math.max(contrast(bg, "#ffffff"), contrast(bg, "#111111")) < 11) bg = mix(bg, light(bg) > 0.18 ? "#ffffff" : "#111111", 0.75);
   if (contrast(ink, bg) < 9) ink = contrast("#191f28", bg) > contrast("#ffffff", bg) ? "#191f28" : "#ffffff";
-  for (let i = 0; i < 12 && contrast(accent, bg) < 4.6; i++) accent = mix(accent, ink, 0.12);
-  const on = contrast("#ffffff", accent) >= 4.5 ? "#ffffff" : "#111111";
+  // 글자에 쓰는 강조색은 색감을 지키면서 읽힐 만큼만 진하게(어두운 바탕이면 밝게) 바꾼다.
+  // 큰 글자(big)는 3:1, 작은 글자(accent)는 4.5:1을 넘긴다.
+  const until = (c, ratio) => { for (let i = 0; i < 40 && contrast(c, bg) < ratio; i++) c = mix(c, light(bg) > 0.18 ? "#000000" : "#ffffff", 0.06); return c; };
+  const big = until(accent, 3.1); accent = until(accent, 4.6);
+  if (far(panel, bg) < 60) panel = accent;
+  const on = contrast("#ffffff", panel) >= 4.5 ? "#ffffff" : "#000000";
   let soft = mix(bg, accent, 0.09);
-  if (contrast(accent, soft) < 4.5) soft = bg;
-  return { bg, ink, accent, soft, on };
+  if (contrast(ink, soft) < 7) soft = bg;
+  return { bg, ink, accent, big, panel, soft, on };
 }
 function readImages(raw, max) {
   const images = list(raw, max).filter((v) => typeof v === "string" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length < 1500000);
   return images;
 }
 const digits = (s) => (String(s).replace(/(\d),(?=\d)/g, "$1").match(/\d+/g) || []);
+
+// 말투가 "~한다"로 나오면 "~해요"로 바꾼다.
+const ENDINGS = [["한다", "해요"], ["된다", "돼요"], ["준다", "줘요"], ["있다", "있어요"], ["없다", "없어요"], ["좋다", "좋아요"], ["보인다", "보여요"], ["어울린다", "어울려요"], ["맞는다", "맞아요"], ["맞다", "맞아요"], ["놓는다", "놓아요"], ["나눈다", "나눠요"], ["살린다", "살려요"], ["높인다", "높여요"], ["난다", "나요"], ["든다", "들어요"], ["했다", "했어요"], ["이다", "이에요"]];
+const polite = (s) => s.replace(/([가-힣]+다)(?=[.!]|$)/g, (word) => { const e = ENDINGS.find(([from]) => word.endsWith(from)); return e ? word.slice(0, -e[0].length) + e[1] : word; });
 
 // 작업마다 "무엇을 시킬지(prompt)"와 "결과를 어떻게 검사할지(check)"를 정한다.
 const TASKS = {
@@ -318,11 +326,11 @@ ${itemLines(items)}
     return {
       options: images.length ? { images, vision: true, max: 1300 } : { max: 2600 },
       prompt: `${images.length ? "그림은 지원자의 포트폴리오다." : `아래는 지원자의 포트폴리오에서 뽑은 글이다.\n<포트폴리오>\n${source}\n</포트폴리오>`}
-적혀 있는 경험만 최대 8개로 정리해. 적혀 있지 않은 내용, 숫자, 성과는 쓰지 마. 전화번호, 이메일, 주소, 생년월일은 옮기지 마.
+적혀 있는 경험만 최대 8개로 정리해. 한 일과 결과 숫자를 빠뜨리지 마. 적혀 있지 않은 내용, 숫자, 성과는 쓰지 마. 전화번호, 이메일, 주소, 생년월일은 옮기지 마.
 제목은 원문에 있는 말로 쓰고, 읽을 수 없는 부분은 빼.
 
 출력 형식:
-{"name":"이름. 없으면 빈 문자열","field":"분야를 짧게. 예: 마케팅","items":[{"type":"프로젝트 | 경험 | 자격증 | 역량","title":"30자 이내 제목","detail":"한 일과 결과를 원문대로 짧게. 없으면 빈 문자열"}]}`,
+{"name":"이름. 없으면 빈 문자열","field":"분야를 짧게. 예: 마케팅","items":[{"type":"프로젝트 | 경험 | 자격증 | 역량","title":"30자 이내 제목","detail":"한 일, 내 역할, 결과를 원문 문장대로 모두. 없으면 빈 문자열"}]}`,
       check(r) {
         const known = new Set(digits(source)), flat = source.replace(/\s/g, "");
         const honest = (s) => images.length > 0 || digits(s).every((d) => known.has(d));
@@ -351,11 +359,11 @@ ${names.map((n) => `${n}: ${LAYOUTS[n]}`).join("\n")}
 글꼴 이름: ${Object.entries(FONTS).map(([k, v]) => `${k}(${v})`).join(", ")}
 여백 이름: wide, normal, tight
 ${images.length ? `그림은 지원자가 좋아하는 레퍼런스다(여러 장이면 나란히 붙어 있다). 색, 여백, 배치, 글꼴 분위기만 참고하고 로고, 사진, 문구는 베끼지 마.
-3개 모두 레퍼런스 분위기를 따라야 한다. accent는 이 색 중에서 골라: ${palette.join(", ") || "그림에서 보이는 색"}` : "색은 분야와 자료의 분위기에 맞게 서로 다르게 골라."}
-배치 3개는 서로 달라야 한다. 이유에는 지원자 자료${images.length ? "와 레퍼런스" : ""}의 어떤 점 때문인지 써. 자료에 없는 경력이나 성과는 쓰지 마.
+3개 모두 레퍼런스 분위기를 따라야 한다. panel과 accent는 이 색 중에서 서로 다르게 골라: ${palette.join(", ") || "그림에서 보이는 색"}` : "색은 분야와 자료의 분위기에 맞게 서로 다르게 골라."}
+배치 3개는 서로 달라야 한다. panel은 기둥이나 제목 칸처럼 넓은 면에 칠할 색, accent는 작은 글자에 쓸 강조색이다. 이름에 색을 쓰면 panel 색과 맞아야 한다. 이유는 "잘 보여요."처럼 '~요'로 끝내고, 거기에 지원자 자료${images.length ? "와 레퍼런스" : ""}의 어떤 점 때문인지 써. 자료에 없는 경력이나 성과는 쓰지 마.
 
 출력 형식:
-{${images.length ? '"reference":"레퍼런스의 색, 여백, 배치, 글꼴 분위기 한 문장",' : ""}"designs":[{"layout":"배치 이름","name":"12자 이내 스타일 이름","bg":"#배경색","ink":"#글자색","accent":"#강조색","font":"글꼴 이름","spacing":"여백 이름","why":"어울리는 이유 1~2문장"}]}`,
+{${images.length ? '"reference":"레퍼런스의 색, 여백, 배치, 글꼴 분위기 한 문장",' : ""}"designs":[{"layout":"배치 이름","name":"12자 이내 스타일 이름","bg":"#배경색","ink":"#글자색","panel":"#넓은 면의 색","accent":"#강조색","font":"글꼴 이름","spacing":"여백 이름","why":"어울리는 이유 1~2문장"}]}`,
       check(r) {
         const known = new Set(digits(items.map((i) => `${i.title} ${i.detail}`).join(" ")));
         const used = new Set(), picks = [];
@@ -364,10 +372,10 @@ ${images.length ? `그림은 지원자가 좋아하는 레퍼런스다(여러 �
           let layout = text(d.layout, 12);
           if (!names.includes(layout) || used.has(layout)) layout = names.find((n) => !used.has(n));
           used.add(layout);
-          const why = text(d.why, 180);
+          const why = polite(text(d.why, 180));
           picks.push({ layout, name: text(d.name, 16) || "추천 디자인", colors: readableColors(d, images.length ? palette : []), font: Object.hasOwn(FONTS, text(d.font, 10)) ? text(d.font, 10) : "gothic", spacing: SPACING.includes(text(d.spacing, 10)) ? text(d.spacing, 10) : "normal", why: why && digits(why).every((n) => known.has(n) || Number(n) <= items.length) ? why : `${LAYOUTS[layout].split(". ")[1]} 잘 맞는 배치예요.` });
         }
-        return picks.length === 3 ? { picks, reference: images.length ? text(r.reference, 160) : "" } : null;
+        return picks.length === 3 ? { picks, reference: images.length ? polite(text(r.reference, 160)) : "" } : null;
       },
     };
   },
@@ -385,7 +393,7 @@ ${rows.map((x) => `${x.name}: 나 ${x.mine}, 평균 ${x.avg}, 앞선 사람들 �
 출력 형식:
 {"tip":"두 문장"}`,
       check(r) {
-        const tip = text(r.tip, 200), known = new Set(rows.flatMap((x) => [x.mine, x.avg, x.best].flatMap((v) => String(v).match(/\d+(\.\d+)?/g) || [])));
+        const tip = polite(text(r.tip, 200)), known = new Set(rows.flatMap((x) => [x.mine, x.avg, x.best].flatMap((v) => String(v).match(/\d+(\.\d+)?/g) || [])));
         return tip.length > 15 && !/합격|%/.test(tip) && (tip.match(/\d+(\.\d+)?/g) || []).every((n) => known.has(n)) ? { tip } : null;
       },
     };
